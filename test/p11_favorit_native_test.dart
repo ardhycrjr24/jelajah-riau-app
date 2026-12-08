@@ -684,7 +684,13 @@ void main() {
           find.byKey(const Key('detail_favorit_btn')),
         );
         expect(favBtn.onPressed, isNull);
-        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('detail_favorit_btn')),
+            matching: find.byType(CircularProgressIndicator),
+          ),
+          findsOneWidget,
+        );
 
         // 3. Selesaikan pemuatan -> tombol aktif dan ikon hati penuh (id 3)
         loadCompleter.complete();

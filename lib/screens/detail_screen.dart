@@ -8,6 +8,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../data/kontak.dart';
 import '../models/kab_kota.dart';
 import '../providers/favorit_provider.dart';
+import '../services/cuaca_service.dart';
+import '../widgets/cuaca_card.dart';
 
 /// Fungsi opsional peluncur URL untuk kebutuhan pengujian di Dart VM.
 /// Pada aplikasi nyata, `DetailScreen` langsung memanggil `launchUrl` dari `url_launcher`.
@@ -17,16 +19,19 @@ typedef DetailUrlLauncher = Future<bool> Function(Uri uri, LaunchMode mode);
 /// 1) AppBar dengan tombol favorit (ikon hati) terhubung ke [FavoritProvider].
 /// 2) Header banner dengan ikon lokasi kota & nama lengkap wilayah.
 /// 3) Kartu informasi berisi dua `ListTile` (Ibu Kota dan Koordinat).
-/// 4) Kartu deskripsi singkat wilayah.
-/// 5) Tombol fitur native "Baca di Wikipedia" dan "Telepon" via `url_launcher`.
+/// 4) Kartu cuaca terkini ([CuacaCard]) tepat di bawah kartu informasi (P12).
+/// 5) Kartu deskripsi singkat wilayah.
+/// 6) Tombol fitur native "Baca di Wikipedia" dan "Telepon" via `url_launcher`.
 class DetailScreen extends StatelessWidget {
   final KabKota kabKota;
   final DetailUrlLauncher? urlLauncher;
+  final CuacaService? cuacaService;
 
   const DetailScreen({
     super.key,
     required this.kabKota,
     this.urlLauncher,
+    this.cuacaService,
   });
 
   /// Menyusun URI halaman Wikipedia Bahasa Indonesia berdasarkan `namaLengkap`.
@@ -203,7 +208,15 @@ class DetailScreen extends StatelessWidget {
             ),
             const SizedBox(height: 14),
 
-            // 3. Kartu deskripsi singkat kabupaten/kota
+            // 3. Kartu cuaca terkini tepat di bawah Card info (P12)
+            CuacaCard(
+              lat: kabKota.lat,
+              lon: kabKota.lon,
+              cuacaService: cuacaService,
+            ),
+            const SizedBox(height: 14),
+
+            // 4. Kartu deskripsi singkat kabupaten/kota
             Card(
               margin: EdgeInsets.zero,
               elevation: 0.5,
