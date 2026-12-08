@@ -45,3 +45,18 @@ Catatan ini hanya merekam aktivitas nyata yang sudah dilakukan pada proyek ini.
    - Mengimplementasikan `RegisterScreen` (simulasi tanpa database, `SnackBar` `"Registrasi berhasil (simulasi)"` + `Navigator.pop`, ikon mata password, `dispose()` semua 4 controller) dan mengubah `home:` di `lib/main.dart` menjadi `LoginScreen()`.
    - **Perbaikan pasca-inspeksi visual:** Menambahkan `ScaffoldMessenger.of(context).hideCurrentSnackBar();` pada `_bukaRegistrasi()` di `login_screen.dart` karena pada pemeriksaan screenshot awal ditemukan `SnackBar` error login masih bertahan saat berpindah ke `RegisterScreen`.
    - Menulis pengujian P9 (`test/p9_auth_test.dart`: 4 unit test + 15 widget test mencakup 10 kasus wajib Jobsheet + 2 kasus mandiri + integrasi P8; `test/p9_screenshots_test.dart`: 6 screenshot aktual ke `docs/testing/P09/screenshots/`) serta memperbarui alur login pada pengujian P8 (`test/widget_test.dart`, `test/p8_screenshots_test.dart`). Seluruh 29/29 test lulus dan `flutter analyze` 0 issue.
+
+
+## 2026-12-09 — Perencanaan P10 (Langkah 1 Jobsheet — Tanpa Perubahan Kode)
+
+9. **Perencanaan Navigasi & Struktur Proyek P10 (`docs/testing/P10/RENCANA_IMPLEMENTASI_P10.md`)**
+   - Tahap ini **hanya perencanaan (Langkah 1 Jobsheet P10), bukan implementasi** — tidak ada kode aplikasi di `lib/` maupun `test/` yang dibuat atau diubah.
+   - Membaca `Jobsheet P10 Navigasi dan Struktur Proyek.docx`, `P10 Navigasi dan Struktur Proyek.pptx` (termasuk peta alur Slide 4 dan struktur folder Slide 5), `BRIEF.md`, `AGENTS.md`, dokumentasi desain, serta mengaudit seluruh 9 berkas kode aktual di `lib/`.
+   - Menyusun rencana struktur folder `lib/` (mempertahankan `daftar_screen.dart`, `widgets/kab_kota_card.dart`, dan `utils/validators.dart` tanpa duplikasi), peta alur navigasi 7 skenario, tabel alur data 4 item (`email`, `kabKota`, `nama`, `namaBaru`), arsitektur `HomeScreen`/`FavoritScreen`/`ProfilScreen`/`EditProfilScreen`, tabel perbandingan Jobsheet, daftar file target, risiko & strategi pengujian, serta checklist implementasi menunggu persetujuan pengguna.
+10. **Implementasi & Pengujian P10 (`home_screen.dart`, `favorit_screen.dart`, `profil_screen.dart`, `edit_profil_screen.dart`, `login_screen.dart`)**
+    - Mengimplementasikan `HomeScreen` (`StatefulWidget`, menerima `String email`, `NavigationBar` M3 3 tab: Jelajah, Favorit, Profil, dibungkus `IndexedStack` agar state tidak hilang saat pindah tab).
+    - Mengimplementasikan `FavoritScreen` (placeholder AppBar `"Favorit"` + `"Belum ada favorit"` tanpa fitur penyimpanan P11).
+    - Mengimplementasikan `ProfilScreen` (`StatefulWidget`, `CircleAvatar`, nama awal sebelum `@`, email, tombol `Edit Nama` via `await Navigator.push<String>` dengan cek `mounted` & `null`, tombol `Keluar` dengan `AlertDialog` konfirmasi → `Navigator.pushAndRemoveUntil` ke `LoginScreen`).
+    - Mengimplementasikan `EditProfilScreen` (`Form`, 1 `TextFormField` memakai `validateNama` dari `lib/utils/validators.dart`, tombol `Simpan` mengembalikan nama ter-trim lewat `Navigator.pop(context, namaBaru)`, controller di-dispose).
+    - Memperbarui `LoginScreen` agar `Navigator.pushReplacement` membuka `HomeScreen(email: email)`.
+    - Menulis `test/p10_navigation_test.dart` (8 kasus wajib Jobsheet + 3 kasus mandiri) dan `test/p10_screenshots_test.dart` (menangkap 5 PNG ke `docs/testing/P10/screenshots/`), lalu menyusun `LAPORAN_PENGUJIAN_P10.md` dan `AUDIT_KODE_P10.md`. Seluruh 41/41 test lulus dan `flutter analyze` 0 issue.

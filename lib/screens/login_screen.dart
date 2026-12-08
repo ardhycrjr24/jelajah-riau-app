@@ -1,15 +1,15 @@
 // lib/screens/login_screen.dart
-// Layar autentikasi dummy (tahap P9) dengan validasi form dan simulasi loading 1 detik.
+// Layar autentikasi dummy (P9/P10) dengan validasi form dan simulasi loading 1 detik.
 
 import 'package:flutter/material.dart';
 
 import '../utils/validators.dart';
-import 'daftar_screen.dart';
+import 'home_screen.dart';
 import 'register_screen.dart';
 
 /// Layar masuk Jelajah Riau menggunakan akun dummy:
 /// `admin@jelajahriau.id` / `riau123`.
-/// Jika login valid, halaman diganti (`pushReplacement`) ke `DaftarScreen`.
+/// Jika login valid, halaman diganti (`pushReplacement`) ke `HomeScreen(email: email)`.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -56,7 +56,7 @@ class _LoginScreenState extends State<LoginScreen> {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute<void>(
-          builder: (_) => const DaftarScreen(),
+          builder: (_) => HomeScreen(email: email),
         ),
       );
       return;
