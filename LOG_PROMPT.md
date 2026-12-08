@@ -1,0 +1,36 @@
+# Log Aktivitas & Prompt — Jelajah Riau
+
+Catatan ini hanya merekam aktivitas nyata yang sudah dilakukan pada proyek ini.
+
+## 2026-12-08 s.d. 2026-12-09 — Persiapan Lingkungan & Penataan Awal Workspace
+
+1. **Setup Plugin & MCP FigCraft**
+   - Plugin **Dart and Flutter** dan **Mobbin** dipasang di Antigravity.
+   - Verifikasi **FigCraft v0.20.0** (`/Applications/FigCraft.app`, Universal Binary `x86_64` + `arm64`) beserta CLI resmi bawaannya (`/Applications/FigCraft.app/Contents/MacOS/figcraft-cli`).
+   - Konfigurasi MCP resmi FigCraft dipasang di `~/.gemini/config/mcp_config.json` dengan root baca/tulis ke `/Users/ardhycrjr24/Documents/jelajah-riau-app` dan `/Users/ardhycrjr24/Documents/ArtCraft/Agents/FigCraft` (25 tools terdeteksi dan diuji pada canvas in-memory).
+2. **Audit & Pemasangan Skills Workspace**
+   - Dipasang ke `.agents/skills/`: `figcraft-design` (`dnviti/artcraft-skills`, MIT) dan `ui-ux-pro-max` (`nextlevelbuilder/ui-ux-pro-max-skill`, MIT).
+   - Tidak dipasang: `flutter-ui-ux` (`ajianaz/skills-collection`, repositori archived & duplikat plugin resmi) dan `flutter-improve-design` (`kamranbekirovyz/skills`, khusus audit kode Flutter eksisting & butuh fetch eksternal).
+3. **Audit Read-Only Struktur Proyek**
+   - Melakukan inventarisasi direktori `jelajah-riau-app`, konfigurasi MCP/plugin/skills, file desain FigCraft, status Git, serta menemukan bahan resmi P8–P12 di folder akademik `PAK ASEP`.
+4. **Penataan Awal Workspace & Inisialisasi Git**
+   - Membuat struktur direktori `design/` (`scratch`, `final`, `exports`), `docs/` (`design`, `references`, `testing/P08`–`P12`), dan `assets/` (`images`, `icons`).
+   - Menyalin `BRIEF.md` resmi P8 ke root proyek tanpa mengubah atau memindahkan file aslinya.
+   - Membuat `.gitignore` selektif (standar Flutter + proteksi bukti pengujian P8–P12 + mempertahankan `.agents/skills/`).
+   - Membuat kerangka dokumentasi awal faktual (`README.md`, `AGENTS.md`, `LOG_PROMPT.md`) dan menjalankan `git init` tanpa commit maupun remote.
+
+
+## 2026-12-09 — Desain UI/UX (FigCraft) & Implementasi P8
+
+5. **Desain UI/UX di FigCraft (`design/final/jelajah-riau.figcraft`)**
+   - Membuat sistem desain Material 3 (`ColorScheme.fromSeed(seedColor: Colors.teal)`) gaya Premium Tourism dengan 4 halaman (`01 Foundations`, `02 Components`, `03 Screens — Core`, `04 States & Variations`), 38 variabel, dan 13 styles.
+   - Merancang dan memverifikasi visual 7 layar utama serta 9 variasi state, mengekspor 18 PNG 2× ke `design/exports/`, dan menyusun `docs/design/DESIGN_SYSTEM.md` serta `docs/design/UI_UX_SPECIFICATION.md`.
+6. **Inisialisasi Flutter & Implementasi P8**
+   - Memverifikasi `Flutter 3.47.2 (stable)` dan `Dart 3.13.2`, lalu menjalankan `flutter create --project-name jelajah_riau --org id.ac.jelajahriau .` di root workspace tanpa menimpa `.gitignore`, `README.md`, `BRIEF.md`, maupun file desain.
+   - Menyalin `kab_kota.dart` dan `kab_kota_data.dart` resmi dosen ke `lib/models/` dan `lib/data/`.
+   - Mengimplementasikan khusus cakupan P8 (`lib/widgets/kab_kota_card.dart`, `lib/screens/detail_screen.dart`, `lib/screens/daftar_screen.dart`, `lib/main.dart`) menggunakan `setState` tanpa menambah package eksternal.
+   - Menulis pengujian widget P8 (`test/widget_test.dart`, `test/p8_screenshots_test.dart`), lulus `flutter analyze` (0 issue), `dart fix --dry-run` (Nothing to fix), `flutter test` (seluruh 9 pengujian lulus), menangkap 4 screenshot aktual P8 ke `docs/testing/P08/screenshots/`, serta menyusun laporan pengujian dan audit kode di `docs/testing/P08/`.
+7. **Final Review & Penutupan P8**
+   - Melakukan verifikasi menyeluruh terhadap 6 file `lib/`, 2 file `test/`, `diff` terhadap berkas sumber dosen (`0` perbedaan), pemindaian manual pola API deprecated (`0` temuan aktual pada kode proyek), dan pemindaian kebocoran fitur P9–P12 (`0` temuan).
+   - Menjalankan ulang `flutter pub get`, `flutter analyze` (`No issues found!`), dan `flutter test -r expanded` (`2` file test: `8` test di `test/widget_test.dart` + `1` test di `test/p8_screenshots_test.dart` = `9/9` lulus).
+   - Memperbarui `docs/testing/P08/LAPORAN_PENGUJIAN_P08.md` dan `docs/testing/P08/AUDIT_KODE_P08.md` agar memisahkan temuan aktual vs latihan Slide 12, menjelaskan rincian 8 vs 9 test secara transparan, serta mencatat status **PENDING** pengujian Android langsung (emulator/HP fisik) beserta instruksi menjalankannya.

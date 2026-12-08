@@ -1,0 +1,99 @@
+# ==============================================================================
+# 1. Miscellaneous, Editor & Python/Agent Cache
+# ==============================================================================
+*.class
+*.log
+*.py[cod]
+__pycache__/
+*.swp
+*.swo
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ / Android Studio
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# VS Code (biarkan konfigurasi workspace bersama; abaikan override lokal)
+.vscode/*.local.json
+
+# ==============================================================================
+# 2. Rahasia & Environment Lokal
+# ==============================================================================
+.env
+.env.*
+!.env.example
+
+# ==============================================================================
+# 3. Antigravity & Agent — SELEKTIF (TIDAK mengabaikan .agents/skills/)
+# ==============================================================================
+.agents/mcp_config.json
+.agents/plugins/*/mcp_config.json
+.agents/*.local.*
+.agents/cache/
+.agents/tmp/
+.agents/**/__pycache__/
+
+# ==============================================================================
+# 4. Desain FigCraft — hanya abaikan draft/cache sementara
+# ==============================================================================
+design/scratch/
+design/tmp/
+*.figcraft.bak
+*.figcraft.tmp
+
+# ==============================================================================
+# 5. Flutter / Dart / Platform Build & Cache (Standar Resmi Flutter)
+# ==============================================================================
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/coverage/
+.widget_preview/
+
+# Symbolication & Obfuscation
+app.*.symbols
+app.*.map.json
+
+# Android Studio build artifacts & rahasia lokal (file build config tetap dilacak)
+/android/app/debug
+/android/app/profile
+/android/app/release
+/android/.gradle/
+/android/local.properties
+/android/key.properties
+**/*.keystore
+**/*.jks
+
+# iOS & macOS generated caches/pods (file konfigurasi proyek tetap dilacak)
+**/Pods/
+**/.symlinks/
+**/Flutter/ephemeral/
+
+# ==============================================================================
+# 6. Pengaman Eksplisit — Bukti & Pengujian P8–P12 WAJIB terlacak Git
+# ==============================================================================
+!test/
+!test/**
+!integration_test/
+!integration_test/**
+!docs/testing/
+!docs/testing/**
+
+# ==============================================================================
+# 7. Cache OS (tetap diabaikan di semua direktori)
+# ==============================================================================
+.DS_Store
+Thumbs.db
