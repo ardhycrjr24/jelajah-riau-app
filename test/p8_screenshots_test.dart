@@ -23,7 +23,6 @@ Directory? _findFlutterMaterialFontsDir() {
     candidates.add('$envRoot/bin/cache/artifacts/material_fonts');
   }
 
-  // Telusuri ke atas dari executable dart/flutter_tester yang sedang berjalan
   var current = File(Platform.resolvedExecutable).parent;
   for (var i = 0; i < 8; i++) {
     candidates.add('${current.path}/bin/cache/artifacts/material_fonts');
@@ -96,7 +95,6 @@ void main() {
   testWidgets(
     'Tangkap 4 screenshot bukti P8 (Daftar, Detail, Pencarian kam, Kosong xyz)',
     (WidgetTester tester) async {
-      // Atur ukuran layar Android Compact 412x917 dp pada kepadatan 2x
       tester.view.physicalSize = const Size(824, 1834);
       tester.view.devicePixelRatio = 2.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -113,6 +111,20 @@ void main() {
             child: const JelajahRiauApp(),
           ),
         );
+        await tester.pumpAndSettle();
+
+        // Masuk melalui LoginScreen agar masuk ke DaftarScreen secara utuh
+        await tester.enterText(
+          find.byKey(const Key('login_email_field')),
+          'admin@jelajahriau.id',
+        );
+        await tester.enterText(
+          find.byKey(const Key('login_password_field')),
+          'riau123',
+        );
+        await tester.tap(find.byKey(const Key('login_submit_btn')));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
         await tester.pumpAndSettle();
 
         // 1. Layar Daftar (12 kabupaten/kota)

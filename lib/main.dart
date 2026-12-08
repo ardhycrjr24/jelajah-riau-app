@@ -1,9 +1,9 @@
 // lib/main.dart
-// Titik masuk utama aplikasi Jelajah Riau (tahap P8: Daftar & Detail statis).
+// Titik masuk utama aplikasi Jelajah Riau (tahap P9: Login, Registrasi, Daftar, & Detail).
 
 import 'package:flutter/material.dart';
 
-import 'screens/daftar_screen.dart';
+import 'screens/login_screen.dart';
 
 void main() {
   runApp(const JelajahRiauApp());
@@ -32,7 +32,7 @@ class JelajahRiauApp extends StatelessWidget {
           scrolledUnderElevation: 0,
         ),
       ),
-      home: const DaftarScreen(),
+      home: const LoginScreen(),
     );
   }
 }

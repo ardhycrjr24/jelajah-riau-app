@@ -34,3 +34,14 @@ Catatan ini hanya merekam aktivitas nyata yang sudah dilakukan pada proyek ini.
    - Melakukan verifikasi menyeluruh terhadap 6 file `lib/`, 2 file `test/`, `diff` terhadap berkas sumber dosen (`0` perbedaan), pemindaian manual pola API deprecated (`0` temuan aktual pada kode proyek), dan pemindaian kebocoran fitur P9–P12 (`0` temuan).
    - Menjalankan ulang `flutter pub get`, `flutter analyze` (`No issues found!`), dan `flutter test -r expanded` (`2` file test: `8` test di `test/widget_test.dart` + `1` test di `test/p8_screenshots_test.dart` = `9/9` lulus).
    - Memperbarui `docs/testing/P08/LAPORAN_PENGUJIAN_P08.md` dan `docs/testing/P08/AUDIT_KODE_P08.md` agar memisahkan temuan aktual vs latihan Slide 12, menjelaskan rincian 8 vs 9 test secara transparan, serta mencatat status **PENDING** pengujian Android langsung (emulator/HP fisik) beserta instruksi menjalankannya.
+
+
+## 2026-12-09 — Implementasi & Pengujian P9 (Login & Registrasi)
+
+8. **Implementasi P9 (`validators.dart`, `login_screen.dart`, `register_screen.dart`, `main.dart`)**
+   - Membaca Jobsheet P9, PPTX P9, serta 5 desain FigCraft P9 (`01-login`, `02-registrasi`, `s01-login-loading`, `s02-login-error`, `s03-registrasi-error`).
+   - Membuat fungsi validasi reusable di `lib/utils/validators.dart` (`validateEmail` dengan `trim()`, `validatePassword`, `validateNama`, `validateKonfirmasiPassword`) tanpa `value!`.
+   - Mengimplementasikan `LoginScreen` (akun dummy `admin@jelajahriau.id` / `riau123`, `Future.delayed` 1 detik, `mounted` check, tombol & input nonaktif saat loading, `Navigator.pushReplacement` ke `DaftarScreen`, `SnackBar` `"Email atau password salah"`, ikon mata password, `dispose()` semua controller).
+   - Mengimplementasikan `RegisterScreen` (simulasi tanpa database, `SnackBar` `"Registrasi berhasil (simulasi)"` + `Navigator.pop`, ikon mata password, `dispose()` semua 4 controller) dan mengubah `home:` di `lib/main.dart` menjadi `LoginScreen()`.
+   - **Perbaikan pasca-inspeksi visual:** Menambahkan `ScaffoldMessenger.of(context).hideCurrentSnackBar();` pada `_bukaRegistrasi()` di `login_screen.dart` karena pada pemeriksaan screenshot awal ditemukan `SnackBar` error login masih bertahan saat berpindah ke `RegisterScreen`.
+   - Menulis pengujian P9 (`test/p9_auth_test.dart`: 4 unit test + 15 widget test mencakup 10 kasus wajib Jobsheet + 2 kasus mandiri + integrasi P8; `test/p9_screenshots_test.dart`: 6 screenshot aktual ke `docs/testing/P09/screenshots/`) serta memperbarui alur login pada pengujian P8 (`test/widget_test.dart`, `test/p8_screenshots_test.dart`). Seluruh 29/29 test lulus dan `flutter analyze` 0 issue.

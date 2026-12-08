@@ -1,5 +1,6 @@
 // test/widget_test.dart
-// Pengujian widget otomatis untuk seluruh skenario wajib P8 (Jelajah Riau).
+// Pengujian widget otomatis untuk seluruh skenario wajib P8 (Jelajah Riau),
+// dijalankan setelah berhasil melewati layar Login (tahap P9).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,12 +8,29 @@ import 'package:jelajah_riau/data/kab_kota_data.dart';
 import 'package:jelajah_riau/main.dart';
 import 'package:jelajah_riau/widgets/kab_kota_card.dart';
 
+/// Helper untuk masuk menggunakan akun dummy P9 hingga tiba di `DaftarScreen`.
+Future<void> _masukSebagaiAdmin(WidgetTester tester) async {
+  await tester.pumpWidget(const JelajahRiauApp());
+  await tester.enterText(
+    find.byKey(const Key('login_email_field')),
+    'admin@jelajahriau.id',
+  );
+  await tester.enterText(
+    find.byKey(const Key('login_password_field')),
+    'riau123',
+  );
+  await tester.tap(find.byKey(const Key('login_submit_btn')));
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 1));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   group('Jelajah Riau P8 — Daftar, Pencarian, dan Navigasi Detail', () {
-    testWidgets('TC-01: Membuka aplikasi menampilkan 12 kabupaten/kota Riau', (
+    testWidgets('TC-01: Setelah login menampilkan 12 kabupaten/kota Riau', (
       WidgetTester tester,
     ) async {
-      await tester.pumpWidget(const JelajahRiauApp());
+      await _masukSebagaiAdmin(tester);
 
       expect(find.text('Jelajah Riau'), findsOneWidget);
       expect(find.text('12 Wilayah'), findsOneWidget);
@@ -34,7 +52,7 @@ void main() {
     testWidgets(
       'TC-02: Pencarian "kam" hanya menampilkan Kampar (berdasarkan nama)',
       (WidgetTester tester) async {
-        await tester.pumpWidget(const JelajahRiauApp());
+        await _masukSebagaiAdmin(tester);
 
         await tester.enterText(find.byType(TextField), 'kam');
         await tester.pump();
@@ -51,7 +69,7 @@ void main() {
     testWidgets(
       'TC-03: Pencarian "PEKAN" (huruf besar) tetap menemukan Pekanbaru',
       (WidgetTester tester) async {
-        await tester.pumpWidget(const JelajahRiauApp());
+        await _masukSebagaiAdmin(tester);
 
         await tester.enterText(find.byType(TextField), 'PEKAN');
         await tester.pump();
@@ -66,7 +84,7 @@ void main() {
     testWidgets('TC-04: Menghapus isi kotak cari menampilkan 12 wilayah lagi', (
       WidgetTester tester,
     ) async {
-      await tester.pumpWidget(const JelajahRiauApp());
+      await _masukSebagaiAdmin(tester);
 
       await tester.enterText(find.byType(TextField), 'kam');
       await tester.pump();
@@ -83,7 +101,7 @@ void main() {
     testWidgets(
       'TC-05 & TC-06: Ketuk Bengkalis membuka Detail dan kembali ke Daftar',
       (WidgetTester tester) async {
-        await tester.pumpWidget(const JelajahRiauApp());
+        await _masukSebagaiAdmin(tester);
 
         await tester.tap(find.text('Bengkalis'));
         await tester.pumpAndSettle();
@@ -113,7 +131,7 @@ void main() {
     testWidgets(
       'TC-07: Pencarian "xyz" tidak crash, tampil empty state, dan bisa reset',
       (WidgetTester tester) async {
-        await tester.pumpWidget(const JelajahRiauApp());
+        await _masukSebagaiAdmin(tester);
 
         await tester.enterText(find.byType(TextField), 'xyz');
         await tester.pump();
@@ -135,7 +153,7 @@ void main() {
     testWidgets(
       'TC-08: Navigasi daftar ke detail berhasil untuk seluruh 12 kabupaten/kota',
       (WidgetTester tester) async {
-        await tester.pumpWidget(const JelajahRiauApp());
+        await _masukSebagaiAdmin(tester);
 
         for (final item in daftarKabKota) {
           final listFinder = find.byType(Scrollable).first;
