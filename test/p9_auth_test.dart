@@ -10,6 +10,8 @@ import 'package:jelajah_riau/screens/login_screen.dart';
 import 'package:jelajah_riau/screens/register_screen.dart';
 import 'package:jelajah_riau/utils/validators.dart';
 
+import 'helpers/fake_favorit_storage.dart';
+
 void main() {
   group('Unit Test Validator P9 (lib/utils/validators.dart)', () {
     test('V-01: validateEmail menolak kosong/format salah dan menerima spasi tepi', () {
@@ -59,7 +61,7 @@ void main() {
     testWidgets('P9-01: Login email dikosongkan menampilkan "Email wajib diisi"', (
       WidgetTester tester,
     ) async {
-      await tester.pumpWidget(const JelajahRiauApp());
+      await tester.pumpWidget(JelajahRiauApp(favoritStorage: FakeFavoritStorage()));
       expect(find.byType(LoginScreen), findsOneWidget);
 
       await tester.enterText(
@@ -75,7 +77,7 @@ void main() {
     testWidgets(
       'P9-02: Login email "budi" menampilkan "Format email tidak valid"',
       (WidgetTester tester) async {
-        await tester.pumpWidget(const JelajahRiauApp());
+        await tester.pumpWidget(JelajahRiauApp(favoritStorage: FakeFavoritStorage()));
 
         await tester.enterText(
           find.byKey(const Key('login_email_field')),
@@ -95,7 +97,7 @@ void main() {
     testWidgets(
       'P9-03: Login password "123" menampilkan "Password minimal 6 karakter"',
       (WidgetTester tester) async {
-        await tester.pumpWidget(const JelajahRiauApp());
+        await tester.pumpWidget(JelajahRiauApp(favoritStorage: FakeFavoritStorage()));
 
         await tester.enterText(
           find.byKey(const Key('login_email_field')),
@@ -115,7 +117,7 @@ void main() {
     testWidgets(
       'P9-04: Login email dengan spasi di akhir + password benar tetap masuk',
       (WidgetTester tester) async {
-        await tester.pumpWidget(const JelajahRiauApp());
+        await tester.pumpWidget(JelajahRiauApp(favoritStorage: FakeFavoritStorage()));
 
         await tester.enterText(
           find.byKey(const Key('login_email_field')),
@@ -141,7 +143,7 @@ void main() {
     testWidgets(
       'P9-05: Login akun salah menampilkan SnackBar "Email atau password salah"',
       (WidgetTester tester) async {
-        await tester.pumpWidget(const JelajahRiauApp());
+        await tester.pumpWidget(JelajahRiauApp(favoritStorage: FakeFavoritStorage()));
 
         await tester.enterText(
           find.byKey(const Key('login_email_field')),
@@ -165,7 +167,7 @@ void main() {
     testWidgets(
       'P9-06: Login benar memakai pushReplacement sehingga back tidak kembali ke Login',
       (WidgetTester tester) async {
-        await tester.pumpWidget(const JelajahRiauApp());
+        await tester.pumpWidget(JelajahRiauApp(favoritStorage: FakeFavoritStorage()));
 
         await tester.enterText(
           find.byKey(const Key('login_email_field')),
@@ -191,7 +193,7 @@ void main() {
     testWidgets(
       'P9-07: Menekan Masuk dua kali cepat menonaktifkan tombol saat loading',
       (WidgetTester tester) async {
-        await tester.pumpWidget(const JelajahRiauApp());
+        await tester.pumpWidget(JelajahRiauApp(favoritStorage: FakeFavoritStorage()));
 
         await tester.enterText(
           find.byKey(const Key('login_email_field')),
@@ -227,7 +229,7 @@ void main() {
     testWidgets(
       'P9-08: Registrasi nama "Al" menampilkan "Nama minimal 3 karakter"',
       (WidgetTester tester) async {
-        await tester.pumpWidget(const JelajahRiauApp());
+        await tester.pumpWidget(JelajahRiauApp(favoritStorage: FakeFavoritStorage()));
         await tester.tap(find.byKey(const Key('login_to_register_btn')));
         await tester.pumpAndSettle();
         expect(find.byType(RegisterScreen), findsOneWidget);
@@ -262,7 +264,7 @@ void main() {
     testWidgets(
       'P9-09: Registrasi konfirmasi berbeda menampilkan "Konfirmasi password tidak sama"',
       (WidgetTester tester) async {
-        await tester.pumpWidget(const JelajahRiauApp());
+        await tester.pumpWidget(JelajahRiauApp(favoritStorage: FakeFavoritStorage()));
         await tester.tap(find.byKey(const Key('login_to_register_btn')));
         await tester.pumpAndSettle();
 
@@ -296,7 +298,7 @@ void main() {
     testWidgets(
       'P9-10: Registrasi valid menampilkan SnackBar simulasi dan kembali ke Login',
       (WidgetTester tester) async {
-        await tester.pumpWidget(const JelajahRiauApp());
+        await tester.pumpWidget(JelajahRiauApp(favoritStorage: FakeFavoritStorage()));
         await tester.tap(find.byKey(const Key('login_to_register_btn')));
         await tester.pumpAndSettle();
 
@@ -332,7 +334,7 @@ void main() {
     testWidgets(
       'P9-11 (Mandiri 1): Login password dikosongkan menampilkan "Password wajib diisi"',
       (WidgetTester tester) async {
-        await tester.pumpWidget(const JelajahRiauApp());
+        await tester.pumpWidget(JelajahRiauApp(favoritStorage: FakeFavoritStorage()));
 
         await tester.enterText(
           find.byKey(const Key('login_email_field')),
@@ -348,7 +350,7 @@ void main() {
     testWidgets(
       'P9-12 (Mandiri 2): Password default tersembunyi (obscureText: true) dan ikon mata berfungsi',
       (WidgetTester tester) async {
-        await tester.pumpWidget(const JelajahRiauApp());
+        await tester.pumpWidget(JelajahRiauApp(favoritStorage: FakeFavoritStorage()));
 
         final pwdTextFieldFinder = find.descendant(
           of: find.byKey(const Key('login_password_field')),
@@ -390,7 +392,7 @@ void main() {
     testWidgets(
       'P9-13: Navigasi Login -> Registrasi -> Login (tombol Masuk & tombol Back)',
       (WidgetTester tester) async {
-        await tester.pumpWidget(const JelajahRiauApp());
+        await tester.pumpWidget(JelajahRiauApp(favoritStorage: FakeFavoritStorage()));
 
         await tester.tap(find.byKey(const Key('login_to_register_btn')));
         await tester.pumpAndSettle();
@@ -416,7 +418,7 @@ void main() {
     testWidgets(
       'P9-14: Validasi seluruh kolom kosong pada Registrasi tampil serentak',
       (WidgetTester tester) async {
-        await tester.pumpWidget(const JelajahRiauApp());
+        await tester.pumpWidget(JelajahRiauApp(favoritStorage: FakeFavoritStorage()));
         await tester.tap(find.byKey(const Key('login_to_register_btn')));
         await tester.pumpAndSettle();
 
@@ -436,7 +438,7 @@ void main() {
     testWidgets(
       'P9-15: Setelah login berhasil, pencarian & navigasi detail P8 berfungsi penuh',
       (WidgetTester tester) async {
-        await tester.pumpWidget(const JelajahRiauApp());
+        await tester.pumpWidget(JelajahRiauApp(favoritStorage: FakeFavoritStorage()));
 
         await tester.enterText(
           find.byKey(const Key('login_email_field')),

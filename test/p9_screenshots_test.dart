@@ -13,6 +13,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jelajah_riau/main.dart';
 
+import 'helpers/fake_favorit_storage.dart';
+
 const bool _captureEnabled = bool.fromEnvironment('CAPTURE_P09_SCREENSHOTS');
 
 /// Mencari direktori `material_fonts` bawaan SDK Flutter yang aktif.
@@ -107,7 +109,7 @@ void main() {
         await tester.pumpWidget(
           RepaintBoundary(
             key: boundaryKey,
-            child: const JelajahRiauApp(),
+            child: JelajahRiauApp(favoritStorage: FakeFavoritStorage()),
           ),
         );
         await tester.pumpAndSettle();

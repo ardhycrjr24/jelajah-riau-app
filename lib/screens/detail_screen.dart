@@ -1,26 +1,93 @@
 // lib/screens/detail_screen.dart
-// Layar detail satu kabupaten/kota di Provinsi Riau (tahap P8).
+// Layar detail satu kabupaten/kota di Provinsi Riau (P8 + integrasi favorit & fitur native P11).
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../data/kontak.dart';
 import '../models/kab_kota.dart';
+import '../providers/favorit_provider.dart';
+
+/// Fungsi opsional peluncur URL untuk kebutuhan pengujian di Dart VM.
+/// Pada aplikasi nyata, `DetailScreen` langsung memanggil `launchUrl` dari `url_launcher`.
+typedef DetailUrlLauncher = Future<bool> Function(Uri uri, LaunchMode mode);
 
 /// Menampilkan detail lengkap satu kabupaten/kota:
-/// 1) Header banner dengan ikon lokasi kota & nama lengkap wilayah.
-/// 2) Kartu informasi berisi dua `ListTile` (Ibu Kota dan Koordinat).
-/// 3) Kartu deskripsi singkat wilayah.
+/// 1) AppBar dengan tombol favorit (ikon hati) terhubung ke [FavoritProvider].
+/// 2) Header banner dengan ikon lokasi kota & nama lengkap wilayah.
+/// 3) Kartu informasi berisi dua `ListTile` (Ibu Kota dan Koordinat).
+/// 4) Kartu deskripsi singkat wilayah.
+/// 5) Tombol fitur native "Baca di Wikipedia" dan "Telepon" via `url_launcher`.
 class DetailScreen extends StatelessWidget {
   final KabKota kabKota;
+  final DetailUrlLauncher? urlLauncher;
 
   const DetailScreen({
     super.key,
     required this.kabKota,
+    this.urlLauncher,
   });
+
+  /// Menyusun URI halaman Wikipedia Bahasa Indonesia berdasarkan `namaLengkap`.
+  static Uri buildWikipediaUri(KabKota kabKota) {
+    final slug = kabKota.namaLengkap.replaceAll(' ', '_');
+    return Uri.https('id.wikipedia.org', '/wiki/$slug');
+  }
+
+  /// Menyusun URI dialer telepon menggunakan konstanta [nomorContoh].
+  static Uri buildTeleponUri() {
+    return Uri(scheme: 'tel', path: nomorContoh);
+  }
+
+  Future<void> _toggleFavorit(BuildContext context) async {
+    final provider = context.read<FavoritProvider>();
+    final berhasil = await provider.toggle(kabKota.id);
+    if (!context.mounted) return;
+    final pesanError = provider.toggleError;
+    if (!berhasil && pesanError != null) {
+      provider.clearToggleError();
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text(pesanError)),
+        );
+    }
+  }
+
+  Future<void> _luncurkanEksternal(
+    BuildContext context, {
+    required Uri uri,
+    required String pesanGagal,
+  }) async {
+    bool berhasil = false;
+    try {
+      final peluncur = urlLauncher;
+      berhasil = peluncur != null
+          ? await peluncur(uri, LaunchMode.externalApplication)
+          : await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      berhasil = false;
+    }
+
+    if (!context.mounted) return;
+    if (!berhasil) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text(pesanGagal)),
+        );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final favorit = context.watch<FavoritProvider>();
+    final isFav = favorit.isFavorit(kabKota.id);
+    final isLoadingAwal = favorit.isLoading;
+    final sedangDiproses = favorit.isSedangDiproses(kabKota.id);
     final koordinat =
         '${kabKota.lat.toStringAsFixed(4)}, ${kabKota.lon.toStringAsFixed(4)}';
 
@@ -33,6 +100,35 @@ class DetailScreen extends StatelessWidget {
             color: colorScheme.onSurface,
           ),
         ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 4),
+            child: IconButton(
+              key: const Key('detail_favorit_btn'),
+              tooltip: isLoadingAwal
+                  ? 'Memuat status favorit...'
+                  : (isFav ? 'Hapus dari favorit' : 'Tambah ke favorit'),
+              onPressed: (isLoadingAwal || sedangDiproses)
+                  ? null
+                  : () => _toggleFavorit(context),
+              icon: isLoadingAwal
+                  ? SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: colorScheme.primary,
+                      ),
+                    )
+                  : Icon(
+                      isFav ? Icons.favorite : Icons.favorite_border,
+                      color: isFav
+                          ? colorScheme.error
+                          : colorScheme.onSurfaceVariant,
+                    ),
+            ),
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
@@ -62,7 +158,7 @@ class DetailScreen extends StatelessWidget {
                       horizontal: 16,
                       vertical: 4,
                     ),
-                    leading: _InfoIconBadge(icon: Icons.place_outlined),
+                    leading: const _InfoIconBadge(icon: Icons.place_outlined),
                     title: Text(
                       'Ibu Kota',
                       style: textTheme.bodySmall?.copyWith(
@@ -87,7 +183,7 @@ class DetailScreen extends StatelessWidget {
                       horizontal: 16,
                       vertical: 4,
                     ),
-                    leading: _InfoIconBadge(icon: Icons.my_location),
+                    leading: const _InfoIconBadge(icon: Icons.my_location),
                     title: Text(
                       'Koordinat',
                       style: textTheme.bodySmall?.copyWith(
@@ -139,6 +235,48 @@ class DetailScreen extends StatelessWidget {
                       ),
                     ),
                   ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
+
+            // 4. Tombol fitur native: Baca di Wikipedia
+            FilledButton.icon(
+              key: const Key('detail_wikipedia_btn'),
+              onPressed: () => _luncurkanEksternal(
+                context,
+                uri: buildWikipediaUri(kabKota),
+                pesanGagal: 'Tidak bisa membuka halaman Wikipedia',
+              ),
+              icon: const Icon(Icons.open_in_new, size: 18),
+              label: const Text('Baca di Wikipedia'),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+                shape: const StadiumBorder(),
+                textStyle: textTheme.labelLarge?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+
+            // 5. Tombol fitur native: Telepon (membuka dialer)
+            OutlinedButton.icon(
+              key: const Key('detail_telepon_btn'),
+              onPressed: () => _luncurkanEksternal(
+                context,
+                uri: buildTeleponUri(),
+                pesanGagal: 'Tidak bisa membuka aplikasi telepon',
+              ),
+              icon: const Icon(Icons.phone_outlined, size: 18),
+              label: const Text('Telepon'),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+                foregroundColor: colorScheme.primary,
+                side: BorderSide(color: colorScheme.primary),
+                shape: const StadiumBorder(),
+                textStyle: textTheme.labelLarge?.copyWith(
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),

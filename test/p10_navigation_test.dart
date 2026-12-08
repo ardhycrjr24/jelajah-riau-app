@@ -12,12 +12,16 @@ import 'package:jelajah_riau/screens/home_screen.dart';
 import 'package:jelajah_riau/screens/login_screen.dart';
 import 'package:jelajah_riau/screens/profil_screen.dart';
 
+import 'helpers/fake_favorit_storage.dart';
+
 /// Helper untuk masuk lewat LoginScreen dengan akun dummy hingga tiba di HomeScreen.
 Future<void> _loginKeHome(
   WidgetTester tester, {
   String email = 'admin@jelajahriau.id',
 }) async {
-  await tester.pumpWidget(const JelajahRiauApp());
+  await tester.pumpWidget(
+    JelajahRiauApp(favoritStorage: FakeFavoritStorage()),
+  );
   await tester.enterText(find.byKey(const Key('login_email_field')), email);
   await tester.enterText(
     find.byKey(const Key('login_password_field')),

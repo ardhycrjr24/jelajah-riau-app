@@ -8,9 +8,13 @@ import 'package:jelajah_riau/data/kab_kota_data.dart';
 import 'package:jelajah_riau/main.dart';
 import 'package:jelajah_riau/widgets/kab_kota_card.dart';
 
+import 'helpers/fake_favorit_storage.dart';
+
 /// Helper untuk masuk menggunakan akun dummy P9 hingga tiba di `DaftarScreen`.
 Future<void> _masukSebagaiAdmin(WidgetTester tester) async {
-  await tester.pumpWidget(const JelajahRiauApp());
+  await tester.pumpWidget(
+    JelajahRiauApp(favoritStorage: FakeFavoritStorage()),
+  );
   await tester.enterText(
     find.byKey(const Key('login_email_field')),
     'admin@jelajahriau.id',
@@ -184,7 +188,9 @@ void main() {
     testWidgets('TC-09: Aplikasi memakai tema Material 3 dengan seed teal', (
       WidgetTester tester,
     ) async {
-      await tester.pumpWidget(const JelajahRiauApp());
+      await tester.pumpWidget(
+        JelajahRiauApp(favoritStorage: FakeFavoritStorage()),
+      );
 
       final materialApp = tester.widget<MaterialApp>(find.byType(MaterialApp));
       expect(materialApp.title, 'Jelajah Riau');
