@@ -1,11 +1,13 @@
 // test/widget_test.dart
-// Pengujian widget otomatis untuk seluruh skenario wajib P8 (Jelajah Riau),
-// dijalankan setelah berhasil melewati layar Login (tahap P9).
+// Pengujian widget otomatis (REKOMENDASI TEKNIS — quality gate proyek) untuk seluruh
+// skenario wajib P8 (Jelajah Riau V2.1), dijalankan setelah melewati layar Login (P9).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jelajah_riau/data/kab_kota_data.dart';
+import 'package:jelajah_riau/data/kab_kota_photos.dart';
 import 'package:jelajah_riau/main.dart';
+import 'package:jelajah_riau/screens/daftar_screen.dart';
 import 'package:jelajah_riau/widgets/kab_kota_card.dart';
 
 import 'helpers/fake_favorit_storage.dart';
@@ -29,8 +31,18 @@ Future<void> _masukSebagaiAdmin(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+Finder _daftarListScrollable() {
+  return find.descendant(
+    of: find.descendant(
+      of: find.byType(DaftarScreen),
+      matching: find.byType(ListView),
+    ),
+    matching: find.byType(Scrollable),
+  );
+}
+
 void main() {
-  group('Jelajah Riau P8 — Daftar, Pencarian, dan Navigasi Detail', () {
+  group('Jelajah Riau P8 V2.1 — Daftar, Pencarian, dan Navigasi Detail', () {
     testWidgets('TC-01: Setelah login menampilkan 12 kabupaten/kota Riau', (
       WidgetTester tester,
     ) async {
@@ -41,15 +53,15 @@ void main() {
       expect(daftarKabKota.length, 12);
 
       // Pastikan seluruh 12 item dapat ditemukan saat daftar digulir
-      final listFinder = find.byType(Scrollable).first;
+      final listFinder = _daftarListScrollable();
       for (final item in daftarKabKota) {
         await tester.scrollUntilVisible(
           find.text(item.nama),
-          250,
+          220,
           scrollable: listFinder,
         );
         expect(find.text(item.nama), findsOneWidget);
-        expect(find.text('${item.jenis} • ${item.ibukota}'), findsOneWidget);
+        expect(find.text('Ibu Kota: ${item.ibukota}'), findsOneWidget);
       }
     });
 
@@ -64,7 +76,7 @@ void main() {
         expect(find.text('1 Wilayah'), findsOneWidget);
         expect(find.byType(KabKotaCard), findsOneWidget);
         expect(find.text('Kampar'), findsOneWidget);
-        expect(find.text('Kabupaten • Bangkinang'), findsOneWidget);
+        expect(find.text('Ibu Kota: Bangkinang'), findsOneWidget);
         // Pelalawan menyebut "Sungai Kampar" di deskripsi, tidak boleh ikut muncul
         expect(find.text('Pelalawan'), findsNothing);
       },
@@ -81,7 +93,7 @@ void main() {
         expect(find.text('1 Wilayah'), findsOneWidget);
         expect(find.byType(KabKotaCard), findsOneWidget);
         expect(find.text('Pekanbaru'), findsOneWidget);
-        expect(find.text('Kota • Pekanbaru'), findsOneWidget);
+        expect(find.text('Ibu Kota: Pekanbaru'), findsOneWidget);
       },
     );
 
@@ -103,16 +115,24 @@ void main() {
     });
 
     testWidgets(
-      'TC-05 & TC-06: Ketuk Bengkalis membuka Detail dan kembali ke Daftar',
+      'TC-05 & TC-06: Ketuk Bengkalis membuka Detail V2.1 dan kembali ke Daftar',
       (WidgetTester tester) async {
         await _masukSebagaiAdmin(tester);
 
         await tester.tap(find.text('Bengkalis'));
         await tester.pumpAndSettle();
 
-        // Verifikasi AppBar, Header, Info Card (2 ListTile), dan Deskripsi
+        // Verifikasi Hero Foto V2.1, Nama Lengkap, Info Card (2 ListTile), dan Deskripsi
         expect(find.text('Kabupaten Bengkalis'), findsOneWidget);
-        expect(find.byIcon(Icons.location_city), findsOneWidget);
+        final heroPhotoBox = tester.widget<DecoratedBox>(
+          find.byKey(const Key('detail_hero_photo')),
+        );
+        final heroDecoration = heroPhotoBox.decoration as BoxDecoration;
+        expect(heroDecoration.image?.image, isA<AssetImage>());
+        expect(
+          (heroDecoration.image!.image as AssetImage).assetName,
+          'assets/images/bengkalis-rumah-melayu.jpg',
+        );
         expect(find.text('Ibu Kota'), findsOneWidget);
         expect(find.text('Koordinat'), findsOneWidget);
         expect(find.text('1.4700, 102.1000'), findsOneWidget);
@@ -160,10 +180,10 @@ void main() {
         await _masukSebagaiAdmin(tester);
 
         for (final item in daftarKabKota) {
-          final listFinder = find.byType(Scrollable).first;
+          final listFinder = _daftarListScrollable();
           await tester.scrollUntilVisible(
             find.text(item.nama),
-            250,
+            220,
             scrollable: listFinder,
           );
           await tester.pumpAndSettle();
@@ -176,7 +196,15 @@ void main() {
           expect(find.text(item.namaLengkap), findsOneWidget);
           expect(find.text(item.ibukota), findsAtLeastNWidgets(1));
           expect(find.text(expectedCoord), findsOneWidget);
-          expect(find.text(item.deskripsi), findsOneWidget);
+        expect(find.text(item.deskripsi), findsOneWidget);
+
+          final photoMeta = fotoUntukKabKota(item.id)!;
+          expect(find.text(photoMeta.namaDestinasi), findsAtLeastNWidgets(1));
+          expect(
+            find.text('${photoMeta.fotografer} · ${photoMeta.lisensi}'),
+            findsAtLeastNWidgets(1),
+          );
+          expect(find.textContaining('Foto:'), findsNothing);
 
           await tester.pageBack();
           await tester.pumpAndSettle();
@@ -201,5 +229,64 @@ void main() {
       ).primary;
       expect(materialApp.theme?.colorScheme.primary, expectedPrimary);
     });
+
+    testWidgets(
+      'TC-10 (V2.1 M4): Hero Search Recovery, klik Hero Istana Siak, dan multi-hasil "ro"',
+      (WidgetTester tester) async {
+        await _masukSebagaiAdmin(tester);
+
+        // Awal: Hero Istana Siak tampil
+        expect(find.byKey(const Key('hero_istana_siak_card')), findsOneWidget);
+
+        // Tap search -> fokus -> Hero disembunyikan
+        await tester.tap(find.byType(TextField));
+        await tester.pump();
+        expect(find.byKey(const Key('hero_istana_siak_card')), findsNothing);
+
+        // Ketik "ro" -> tampil tepat 2 wilayah (Rokan Hilir & Rokan Hulu)
+        await tester.enterText(find.byType(TextField), 'ro');
+        await tester.pump();
+        expect(find.text('2 Wilayah'), findsOneWidget);
+        expect(find.text('Rokan Hilir'), findsOneWidget);
+        expect(find.text('Rokan Hulu'), findsOneWidget);
+        expect(find.byType(KabKotaCard), findsNWidgets(2));
+
+        // Reset via tombol Reset -> query kosong & fokus dilepas -> Hero kembali tampil
+        await tester.tap(find.byKey(const Key('search_meta_reset_btn')));
+        await tester.pump();
+        expect(find.text('12 Wilayah'), findsOneWidget);
+        expect(find.byKey(const Key('hero_istana_siak_card')), findsOneWidget);
+
+        // Ketuk Hero Istana Siak membuka Detail Kabupaten Siak
+        await tester.tap(find.byKey(const Key('hero_istana_siak_card')));
+        await tester.pumpAndSettle();
+        expect(find.text('Kabupaten Siak'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'TC-11 (V2.1 M4 rev4): Akhir direktori menampilkan footer tepat 3 baris',
+      (WidgetTester tester) async {
+        await _masukSebagaiAdmin(tester);
+
+        final listFinder = _daftarListScrollable();
+        await tester.scrollUntilVisible(
+          find.text('© 2026 · @ardhycrjr24 · Anak Terubuk Dev'),
+          250,
+          scrollable: listFinder,
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('12 Kabupaten & Kota di Riau'), findsOneWidget);
+        expect(
+          find.text('Foto Dokumentasi · Wikimedia Commons'),
+          findsOneWidget,
+        );
+        expect(
+          find.text('© 2026 · @ardhycrjr24 · Anak Terubuk Dev'),
+          findsOneWidget,
+        );
+      },
+    );
   });
 }

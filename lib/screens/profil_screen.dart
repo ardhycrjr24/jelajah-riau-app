@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
 import 'edit_profil_screen.dart';
 import 'login_screen.dart';
 
@@ -32,7 +33,13 @@ class _ProfilScreenState extends State<ProfilScreen> {
   }
 
   /// Membuka `EditProfilScreen` dan menunggu hasil nama baru.
-  /// Jika pengguna menekan kembali tanpa simpan (`hasil == null`), nama tetap tidak berubah.
+  /// Pembaruan nama hanya mengubah state lokal (`setState`) selama sesi berlangsung
+  /// (bukan penyimpanan permanen ke database).
+  /// - Jika pengguna menekan kembali tanpa simpan (`hasil == null`) atau nama tidak berubah:
+  ///   nama tetap dan tidak menampilkan SnackBar.
+  /// - Jika nama benar-benar berubah dan state berhasil diperbarui:
+  ///   tampilkan branded toast lokal berbasis `ScaffoldMessenger` & `SnackBar`
+  ///   bertuliskan `"Nama berhasil diperbarui"`.
   Future<void> _bukaEditNama() async {
     final hasil = await Navigator.push<String>(
       context,
@@ -40,12 +47,97 @@ class _ProfilScreenState extends State<ProfilScreen> {
         builder: (_) => EditProfilScreen(nama: _nama),
       ),
     );
-    if (!mounted) return;
-    if (hasil != null && hasil.trim().isNotEmpty) {
-      setState(() {
-        _nama = hasil.trim();
-      });
-    }
+    if (!mounted || hasil == null) return;
+
+    final namaBaru = hasil.trim();
+    if (namaBaru.isEmpty || namaBaru == _nama.trim()) return;
+
+    setState(() {
+      _nama = namaBaru;
+    });
+
+    _tampilkanNotifikasiNamaBerhasil();
+  }
+
+  /// Menampilkan notifikasi branded toast secara lokal menggunakan `ScaffoldMessenger`
+  /// dan `SnackBar` tanpa mengubah tema global maupun notifikasi di layar lain.
+  void _tampilkanNotifikasiNamaBerhasil() {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          clipBehavior: Clip.none,
+          padding: EdgeInsets.zero,
+          margin: const EdgeInsets.fromLTRB(20, 0, 20, 18),
+          duration: const Duration(milliseconds: 2500),
+          dismissDirection: DismissDirection.down,
+          content: Center(
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 320),
+              child: Container(
+                key: const Key('profil_nama_toast'),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 12,
+                ),
+                decoration: BoxDecoration(
+                  color: colorScheme.primary,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(
+                    color: colorScheme.onPrimary.withValues(alpha: 0.14),
+                    width: 1,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.charcoal.withValues(alpha: 0.18),
+                      blurRadius: 16,
+                      offset: const Offset(0, 6),
+                    ),
+                    BoxShadow(
+                      color: colorScheme.primary.withValues(alpha: 0.16),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.check_circle,
+                      size: 19,
+                      color: colorScheme.onPrimary,
+                    ),
+                    const SizedBox(width: 10),
+                    Flexible(
+                      child: Text(
+                        'Nama berhasil diperbarui',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: AppTheme.uiFontFamily,
+                          fontFamilyFallback: const ['Roboto'],
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.1,
+                          height: 1.25,
+                          color: colorScheme.onPrimary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
   }
 
   /// Menampilkan dialog konfirmasi logout; jika dikonfirmasi, hapus seluruh riwayat route

@@ -1,0 +1,137 @@
+// lib/theme/app_theme.dart
+// Token warna, tipografi lokal OFL, dan ThemeData Material 3 Jelajah Riau V2.1
+// (Premium Tourism Editorial — Melayu Lancang Kuning).
+
+import 'package:flutter/material.dart';
+
+/// Kumpulan token warna resmi Jelajah Riau V2.1 sesuai `DESIGN_SYSTEM.md`
+/// dan revisi final `MILESTONE_4.md` (`rev4`).
+class AppColors {
+  AppColors._();
+
+  /// Identitas utama Material 3 (identik dengan `ColorScheme.fromSeed(Colors.teal)`).
+  static const Color materialTeal = Color(0xFF006A60);
+
+  /// Aksen budaya Melayu Riau.
+  static const Color riauForest = Color(0xFF245447);
+  static const Color lancangGold = Color(0xFFC49A3A);
+  static const Color melayuMaroon = Color(0xFF7A263A);
+
+  /// Permukaan hangat editorial.
+  static const Color gading = Color(0xFFF5F0E5);
+  static const Color cardSurface = Color(0xFFFCFBF7);
+  static const Color cardAltSurface = Color(0xFFFBF7EE);
+  static const Color navBarSurface = Color(0xFFEFE9DC);
+  static const Color emptyPillSurface = Color(0xFFE6E0D3);
+
+  /// Pil & kontainer tonal teal (kontras AAA 7.2:1).
+  static const Color tealContainer = Color(0xFFD4E8E2);
+  static const Color onTealContainer = Color(0xFF005048);
+
+  /// Tinta & batas garis tipis.
+  static const Color charcoal = Color(0xFF172722);
+  static const Color secondaryInk = Color(0xFF4A5D56);
+
+  /// Warna kredit pengembang footer M4 `rev4` (kontras terukur 4.63:1 AA pada `#F5F0E5`).
+  static const Color developerCreditInk = Color(0xFF626F67);
+
+  static const Color hairline = Color(0xFFDDD5C6);
+  static const Color semanticError = Color(0xFFBA1A1A);
+}
+
+/// Konfigurasi `ThemeData` Material 3 dan gaya tipografi editorial Jelajah Riau V2.1.
+class AppTheme {
+  AppTheme._();
+
+  static const String editorialFontFamily = 'Playfair Display';
+  static const String uiFontFamily = 'Lato';
+
+  /// Membuat `ThemeData` terang Material 3 dengan seed `Colors.teal` sesuai `BRIEF.md`
+  /// serta penyesuaian permukaan hangat V2.1 tanpa mengubah warna `primary` seed.
+  static ThemeData get lightTheme {
+    final seedScheme = ColorScheme.fromSeed(seedColor: Colors.teal);
+    final colorScheme = seedScheme.copyWith(
+      surface: AppColors.gading,
+      onSurface: AppColors.charcoal,
+      onSurfaceVariant: AppColors.secondaryInk,
+      surfaceContainerLowest: AppColors.cardSurface,
+      surfaceContainerLow: AppColors.cardAltSurface,
+      surfaceContainer: AppColors.navBarSurface,
+      surfaceContainerHigh: AppColors.emptyPillSurface,
+      secondaryContainer: AppColors.tealContainer,
+      onSecondaryContainer: AppColors.onTealContainer,
+      outlineVariant: AppColors.hairline,
+      error: AppColors.semanticError,
+    );
+
+    return ThemeData(
+      useMaterial3: true,
+      colorScheme: colorScheme,
+      scaffoldBackgroundColor: AppColors.gading,
+      appBarTheme: const AppBarTheme(
+        backgroundColor: AppColors.gading,
+        foregroundColor: AppColors.charcoal,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: AppColors.navBarSurface,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: AppColors.tealContainer,
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          final isSelected = states.contains(WidgetState.selected);
+          return IconThemeData(
+            color: isSelected
+                ? AppColors.onTealContainer
+                : AppColors.secondaryInk,
+          );
+        }),
+      ),
+      cardTheme: CardThemeData(
+        color: AppColors.cardSurface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: AppColors.hairline),
+        ),
+      ),
+    );
+  }
+
+  /// Gaya judul editorial `Playfair Display` yang mudah digunakan ulang.
+  static TextStyle editorialTitle({
+    required double fontSize,
+    FontWeight fontWeight = FontWeight.w700,
+    Color color = AppColors.charcoal,
+    double? height,
+    double? letterSpacing,
+  }) {
+    return TextStyle(
+      fontFamily: editorialFontFamily,
+      fontFamilyFallback: const ['Roboto'],
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      color: color,
+      height: height,
+      letterSpacing: letterSpacing,
+    );
+  }
+
+  /// Gaya label overline kapital minimal `11 sp` sesuai revisi M4.
+  static TextStyle overline({
+    Color color = AppColors.riauForest,
+    double letterSpacing = 1.0,
+  }) {
+    return TextStyle(
+      fontFamily: uiFontFamily,
+      fontFamilyFallback: const ['Roboto'],
+      fontSize: 11,
+      height: 1.25,
+      fontWeight: FontWeight.w700,
+      letterSpacing: letterSpacing,
+      color: color,
+    );
+  }
+}

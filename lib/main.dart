@@ -7,12 +7,30 @@ import 'package:provider/provider.dart';
 import 'data/db_helper.dart';
 import 'providers/favorit_provider.dart';
 import 'screens/login_screen.dart';
+import 'theme/app_theme.dart';
 
 void main() {
   runApp(const JelajahRiauApp());
 }
 
-/// Widget akar aplikasi Jelajah Riau dengan tema Material 3 berbasis `Colors.teal`
+/// Konfigurasi [ScrollBehavior] tingkat aplikasi yang menonaktifkan efek visual
+/// overscroll stretch/glow (`StretchingOverscrollIndicator` /
+/// `GlowingOverscrollIndicator`) pada Android tanpa mengubah mekanisme gulir,
+/// fisika scroll, maupun tata letak widget.
+class NoOverscrollScrollBehavior extends MaterialScrollBehavior {
+  const NoOverscrollScrollBehavior();
+
+  @override
+  Widget buildOverscrollIndicator(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) {
+    return child;
+  }
+}
+
+/// Widget akar aplikasi Jelajah Riau dengan tema Material 3 V2.1 berbasis `Colors.teal`
 /// serta [FavoritProvider] di atas [MaterialApp] agar status favorit bertahan
 /// di seluruh alur navigasi.
 class JelajahRiauApp extends StatelessWidget {
@@ -25,26 +43,14 @@ class JelajahRiauApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = ColorScheme.fromSeed(seedColor: Colors.teal);
-
     return ChangeNotifierProvider<FavoritProvider>(
       lazy: false,
       create: (_) => FavoritProvider(storage: favoritStorage)..muat(),
       child: MaterialApp(
         title: 'Jelajah Riau',
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          useMaterial3: true,
-          colorScheme: colorScheme,
-          scaffoldBackgroundColor: colorScheme.surface,
-          appBarTheme: AppBarTheme(
-            backgroundColor: colorScheme.surface,
-            foregroundColor: colorScheme.onSurface,
-            surfaceTintColor: Colors.transparent,
-            elevation: 0,
-            scrolledUnderElevation: 0,
-          ),
-        ),
+        scrollBehavior: const NoOverscrollScrollBehavior(),
+        theme: AppTheme.lightTheme,
         home: const LoginScreen(),
       ),
     );
