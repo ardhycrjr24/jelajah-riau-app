@@ -132,8 +132,24 @@ void main() {
         await tester.pump(const Duration(seconds: 1));
         await tester.pumpAndSettle();
 
+        final daftarListScrollable = find.descendant(
+          of: find.descendant(
+            of: find.byType(DaftarScreen),
+            matching: find.byType(ListView),
+          ),
+          matching: find.byType(Scrollable),
+        );
+
         // 1. Detail Bengkalis dengan hati penuh + tombol Wikipedia & Telepon
-        await tester.tap(find.text('Bengkalis'));
+        final bengkalisItem = find.byKey(const Key('koridor_item_3'));
+        await tester.scrollUntilVisible(
+          bengkalisItem,
+          250,
+          scrollable: daftarListScrollable,
+          maxScrolls: 20,
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(bengkalisItem);
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('detail_favorit_btn')));
         await tester.pumpAndSettle();
@@ -148,25 +164,19 @@ void main() {
           );
         }
 
-        // Kembali ke daftar lalu tambahkan Siak dan Kampar (urut sesuai daftarKabKota)
+        // Kembali ke daftar lalu tambahkan Siak dan Kampar (urut sesuai koridor)
         await tester.pageBack();
         await tester.pumpAndSettle();
 
-        final daftarListScrollable = find.descendant(
-          of: find.descendant(
-            of: find.byType(DaftarScreen),
-            matching: find.byType(ListView),
-          ),
-          matching: find.byType(Scrollable),
-        );
-
+        final siakItem = find.byKey(const Key('koridor_item_4'));
         await tester.scrollUntilVisible(
-          find.text('Siak'),
+          siakItem,
           250,
           scrollable: daftarListScrollable,
+          maxScrolls: 20,
         );
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Siak'));
+        await tester.tap(siakItem);
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('detail_favorit_btn')));
         await tester.pumpAndSettle();
@@ -184,13 +194,15 @@ void main() {
         await tester.pageBack();
         await tester.pumpAndSettle();
 
+        final kamparItem = find.byKey(const Key('koridor_item_5'));
         await tester.scrollUntilVisible(
-          find.text('Kampar'),
+          kamparItem,
           250,
           scrollable: daftarListScrollable,
+          maxScrolls: 20,
         );
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Kampar'));
+        await tester.tap(kamparItem);
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('detail_favorit_btn')));
         await tester.pumpAndSettle();

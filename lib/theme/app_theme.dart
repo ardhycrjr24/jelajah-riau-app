@@ -39,6 +39,72 @@ class AppColors {
   static const Color semanticError = Color(0xFFBA1A1A);
 }
 
+/// Token warna resmi Jelajah Riau V4 — Concept B (*Modern Cultural Atlas*)
+/// sesuai `docs/design/v4-hybrid-melayu/DESIGN_SYSTEM.md` dan
+/// `CONCEPT_B_BUTTON_INTERACTION_REFINEMENT.md` (Halaman 3 & Halaman 5).
+///
+/// Diterapkan secara eksplisit pada komponen yang didesain ulang (Home, Detail,
+/// Cuaca, dan Bottom Navigation) sembari mempertahankan `ColorScheme.fromSeed(Colors.teal)`
+/// pada `ThemeData` global sesuai `BRIEF.md`.
+class ConceptBColors {
+  ConceptBColors._();
+
+  /// Identitas utama — Merah Marun Melayu (7.61:1 pada Ivory, 8.78:1 pada Warm White).
+  static const Color maroonMelayu = Color(0xFF8B2028);
+  static const Color maroonPressed = Color(0xFF6E181F);
+  static const Color maroonLoading = Color(0xFF9B3D44);
+  static const Color maroonTint = Color(0xFFF6E6E7);
+  static const Color maroonWash = Color(0xFFF5E4E3);
+  static const Color maroonUnderline = Color(0xFFC78D91);
+
+  /// Warna pendamping — Hijau Tua Melayu (8.32:1 pada Ivory, 9.60:1 pada Warm White).
+  static const Color hijauTua = Color(0xFF174C3C);
+  static const Color hijauNavInactive = Color(0xFF34574A);
+  static const Color hijauTint = Color(0xFFEEF3F0);
+  static const Color hijauPressed = Color(0xFFE3ECE8);
+
+  /// Aksen budaya — Emas Songket (HANYA untuk grafis/frieze/keyline, bukan teks kecil).
+  static const Color emasSongket = Color(0xFFD6A84B);
+
+  /// Permukaan dominan — Ivory & Warm White.
+  static const Color ivoryBg = Color(0xFFF4EBDD);
+  static const Color warmWhite = Color(0xFFFFFCF6);
+  static const Color warmSand = Color(0xFFEADECF);
+
+  /// Tinta & garis batas arsitektural.
+  static const Color cokelatArang = Color(0xFF332A25);
+  static const Color mutedBrownRef = Color(0xFF82766B);
+
+  /// Tinta sekunder WCAG AA (6.06:1 pada Ivory, 6.99:1 pada Warm White).
+  static const Color mutedBrownInkAA = Color(0xFF62564D);
+  static const Color hairlineRule = Color(0xFFD4C5B1);
+  static const Color pressedBorder = Color(0xFFBFA98E);
+
+  /// State nonaktif & semantik error.
+  static const Color disabledFill = Color(0xFFE2D7C6);
+  static const Color disabledSurface = Color(0xFFEFE7DA);
+  static const Color disabledBorder = Color(0xFFC9BCAA);
+  static const Color disabledIcon = Color(0xFF8A7F75);
+  static const Color semanticError = Color(0xFF9E2A2B);
+}
+
+/// Konstanta geometri kontrol terpadu Concept B (Halaman 5 Refinement).
+class ConceptBMetrics {
+  ConceptBMetrics._();
+
+  /// Radius tunggal untuk tombol utama, sekunder, icon button, search field, & nav pill.
+  static const double controlRadius = 10.0;
+
+  /// Radius bersarang untuk pemicu di dalam kontainer (filter koridor, stempel, wash).
+  static const double controlInnerRadius = 6.0;
+
+  /// Target sentuh minimum untuk seluruh kontrol interaktif.
+  static const double minTouchTarget = 48.0;
+
+  /// Tinggi standar tombol Primary, Secondary, dan Search Field.
+  static const double buttonHeight = 48.0;
+}
+
 /// Konfigurasi `ThemeData` Material 3 dan gaya tipografi editorial Jelajah Riau V2.1.
 class AppTheme {
   AppTheme._();

@@ -190,15 +190,17 @@ void main() {
         }
 
         // Gulir kembali ke puncak untuk membuka Detail Bengkalis
+        final bengkalisItem = find.byKey(const Key('koridor_item_3'));
         await tester.scrollUntilVisible(
-          find.text('Bengkalis'),
+          bengkalisItem,
           -350,
           scrollable: listScrollable,
+          maxScrolls: 25,
         );
         await tester.pumpAndSettle();
 
         // 3. Layar Detail Destinasi (Kabupaten Bengkalis)
-        await tester.tap(find.text('Bengkalis'));
+        await tester.tap(bengkalisItem);
         await tester.pumpAndSettle();
         expect(find.text('Kabupaten Bengkalis'), findsOneWidget);
         expect(find.text('1.4700, 102.1000'), findsOneWidget);

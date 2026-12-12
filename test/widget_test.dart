@@ -41,6 +41,27 @@ Finder _daftarListScrollable() {
   );
 }
 
+/// Menggulir daftar direktori ke atas lalu mencari target dengan [Key] eksplisit
+/// agar pengujian urutan `daftarKabKota` bekerja bersih pada direktori 3 koridor.
+Future<void> _scrollKeItemDirektori(
+  WidgetTester tester,
+  Finder target,
+) async {
+  final listScrollable = _daftarListScrollable();
+  final state = tester.state<ScrollableState>(listScrollable);
+  if (state.position.pixels > 0) {
+    state.position.jumpTo(0);
+    await tester.pumpAndSettle();
+  }
+  await tester.scrollUntilVisible(
+    target,
+    240,
+    scrollable: listScrollable,
+    maxScrolls: 30,
+  );
+  await tester.pumpAndSettle();
+}
+
 void main() {
   group('Jelajah Riau P8 V2.1 — Daftar, Pencarian, dan Navigasi Detail', () {
     testWidgets('TC-01: Setelah login menampilkan 12 kabupaten/kota Riau', (
@@ -52,16 +73,22 @@ void main() {
       expect(find.text('12 Wilayah'), findsOneWidget);
       expect(daftarKabKota.length, 12);
 
-      // Pastikan seluruh 12 item dapat ditemukan saat daftar digulir
-      final listFinder = _daftarListScrollable();
+      // Pastikan seluruh 12 item dapat ditemukan pada direktori 3 koridor
       for (final item in daftarKabKota) {
-        await tester.scrollUntilVisible(
-          find.text(item.nama),
-          220,
-          scrollable: listFinder,
+        final itemFinder = find.byKey(Key('koridor_item_${item.id}'));
+        await _scrollKeItemDirektori(tester, itemFinder);
+        expect(itemFinder, findsOneWidget);
+        expect(
+          find.descendant(of: itemFinder, matching: find.text(item.nama)),
+          findsOneWidget,
         );
-        expect(find.text(item.nama), findsOneWidget);
-        expect(find.text('Ibu Kota: ${item.ibukota}'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: itemFinder,
+            matching: find.text('Ibu Kota: ${item.ibukota}'),
+          ),
+          findsOneWidget,
+        );
       }
     });
 
@@ -111,7 +138,7 @@ void main() {
       await tester.pump();
 
       expect(find.text('12 Wilayah'), findsOneWidget);
-      expect(find.text('Pekanbaru'), findsOneWidget);
+      expect(find.byKey(const Key('hero_istana_siak_card')), findsOneWidget);
     });
 
     testWidgets(
@@ -119,7 +146,9 @@ void main() {
       (WidgetTester tester) async {
         await _masukSebagaiAdmin(tester);
 
-        await tester.tap(find.text('Bengkalis'));
+        final bengkalisItem = find.byKey(const Key('koridor_item_3'));
+        await _scrollKeItemDirektori(tester, bengkalisItem);
+        await tester.tap(bengkalisItem);
         await tester.pumpAndSettle();
 
         // Verifikasi Hero Foto V2.1, Nama Lengkap, Info Card (2 ListTile), dan Deskripsi
@@ -170,7 +199,7 @@ void main() {
         await tester.pump();
 
         expect(find.text('12 Wilayah'), findsOneWidget);
-        expect(find.text('Pekanbaru'), findsOneWidget);
+        expect(find.byKey(const Key('hero_istana_siak_card')), findsOneWidget);
       },
     );
 
@@ -180,15 +209,10 @@ void main() {
         await _masukSebagaiAdmin(tester);
 
         for (final item in daftarKabKota) {
-          final listFinder = _daftarListScrollable();
-          await tester.scrollUntilVisible(
-            find.text(item.nama),
-            220,
-            scrollable: listFinder,
-          );
-          await tester.pumpAndSettle();
+          final itemFinder = find.byKey(Key('koridor_item_${item.id}'));
+          await _scrollKeItemDirektori(tester, itemFinder);
 
-          await tester.tap(find.text(item.nama));
+          await tester.tap(itemFinder);
           await tester.pumpAndSettle();
 
           final expectedCoord =

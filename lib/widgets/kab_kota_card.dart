@@ -5,6 +5,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../data/kab_kota_koridor.dart';
 import '../data/kab_kota_photos.dart';
 import '../models/kab_kota.dart';
 import '../theme/app_theme.dart';
@@ -17,11 +18,14 @@ enum KabKotaCardVariant {
   /// Kartu horizontal penuh dengan foto di sisi kanan dan permukaan hangat `#FBF7EE`.
   wideRight,
 
-  /// Kartu vertikal ringkas untuk pasangan 2 kolom pada direktori utama.
+  /// Kartu vertikal ringkas untuk pasangan 2 kolom.
   compact,
+
+  /// Baris direktori koridor Concept B (foto lengkung kiri, judul serif, ibu kota, & chevron Marun).
+  atlasRow,
 }
 
-/// Kartu kabupaten/kota editorial berbasis Material 3 (`Card` + `InkWell`).
+/// Kartu kabupaten/kota editorial berbasis Material 3 (`Material` + `InkWell`).
 /// Tetap mempertahankan parameter wajib [kabKota] dan [onTap] agar 100% kompatibel
 /// dengan pemakaian ulang pada `DaftarScreen` (P8) dan `FavoritScreen` (P11).
 class KabKotaCard extends StatelessWidget {
@@ -30,6 +34,7 @@ class KabKotaCard extends StatelessWidget {
   final KabKotaCardVariant variant;
   final double? compactImageHeight;
   final double? wideHeight;
+  final bool isLastInGroup;
 
   const KabKotaCard({
     super.key,
@@ -38,45 +43,156 @@ class KabKotaCard extends StatelessWidget {
     this.variant = KabKotaCardVariant.wideLeft,
     this.compactImageHeight,
     this.wideHeight,
+    this.isLastInGroup = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final photoMeta = fotoUntukKabKota(kabKota.id);
+    if (variant == KabKotaCardVariant.atlasRow) {
+      return _buildAtlasRow(photoMeta);
+    }
+
     final isKota = kabKota.jenis.toLowerCase() == 'kota';
     final overlineColor = isKota
-        ? AppColors.melayuMaroon
-        : AppColors.riauForest;
+        ? ConceptBColors.maroonMelayu
+        : ConceptBColors.hijauTua;
     final surfaceColor = variant == KabKotaCardVariant.wideRight
         ? AppColors.cardAltSurface
-        : AppColors.cardSurface;
+        : ConceptBColors.warmWhite;
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(ConceptBMetrics.controlRadius),
         boxShadow: [
           BoxShadow(
-            color: AppColors.charcoal.withValues(alpha: 0.08),
-            blurRadius: 14,
+            color: ConceptBColors.cokelatArang.withValues(alpha: 0.06),
+            blurRadius: 10,
             spreadRadius: -2,
-            offset: const Offset(0, 4),
+            offset: const Offset(0, 3),
           ),
         ],
       ),
       child: Material(
         color: surfaceColor,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: AppColors.hairline),
+          borderRadius: BorderRadius.circular(ConceptBMetrics.controlRadius),
+          side: const BorderSide(color: ConceptBColors.hairlineRule),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          splashColor: AppColors.materialTeal.withValues(alpha: 0.10),
-          highlightColor: AppColors.navBarSurface,
+          splashColor: ConceptBColors.maroonTint,
+          highlightColor: ConceptBColors.warmSand.withValues(alpha: 0.5),
           child: variant == KabKotaCardVariant.compact
               ? _buildCompactContent(photoMeta, overlineColor)
               : _buildWideContent(photoMeta, overlineColor),
+        ),
+      ),
+    );
+  }
+
+  /// Baris direktori koridor Concept B (*Modern Cultural Atlas*):
+  /// latar `#FFFCF6`, foto berlengkung kiri `[16, 2, 2, 2]`, nama serif,
+  /// metadata `Ibu Kota: ...` + lintang geografis, dan chevron Marun.
+  Widget _buildAtlasRow(KabKotaPhotoMeta? photoMeta) {
+    final bottomRadius = isLastInGroup
+        ? const Radius.circular(ConceptBMetrics.controlRadius)
+        : Radius.zero;
+
+    return Material(
+      color: ConceptBColors.warmWhite,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.only(
+          bottomLeft: bottomRadius,
+          bottomRight: bottomRadius,
+        ),
+        side: const BorderSide(color: ConceptBColors.hairlineRule),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        splashColor: ConceptBColors.maroonTint,
+        highlightColor: ConceptBColors.warmSand.withValues(alpha: 0.45),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: ConceptBMetrics.minTouchTarget + 24,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+            child: Row(
+              children: [
+                ClipRRect(
+                  borderRadius: const BorderRadius.only(
+                    topLeft: Radius.circular(16),
+                    topRight: Radius.circular(2),
+                    bottomRight: Radius.circular(2),
+                    bottomLeft: Radius.circular(2),
+                  ),
+                  child: SizedBox(
+                    width: 56,
+                    height: 50,
+                    child: _FotoDestinasi(
+                      kabKota: kabKota,
+                      photoMeta: photoMeta,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        kabKota.nama,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTheme.editorialTitle(
+                          fontSize: 16,
+                          height: 1.2,
+                          color: ConceptBColors.cokelatArang,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Ibu Kota: ${kabKota.ibukota}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontFamily: AppTheme.uiFontFamily,
+                          fontFamilyFallback: ['Roboto'],
+                          fontSize: 12,
+                          height: 1.32,
+                          fontWeight: FontWeight.w600,
+                          color: ConceptBColors.hijauTua,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${kabKota.jenis} · ${formatLintangSingkat(kabKota.lat)}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontFamily: AppTheme.uiFontFamily,
+                          fontFamilyFallback: ['Roboto'],
+                          fontSize: 11,
+                          height: 1.32,
+                          color: ConceptBColors.mutedBrownInkAA,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 10),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  size: 20,
+                  color: ConceptBColors.maroonMelayu,
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

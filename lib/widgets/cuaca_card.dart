@@ -1,14 +1,20 @@
 // lib/widgets/cuaca_card.dart
-// Kartu cuaca terkini berbasis FutureBuilder untuk DetailScreen (P12).
+// Pita instrumen cuaca kontekstual berbasis FutureBuilder untuk DetailScreen
+// Jelajah Riau V4 Concept B (Modern Cultural Atlas — P12 dipertahankan utuh).
 
 import 'package:flutter/material.dart';
 
 import '../models/cuaca.dart';
 import '../services/cuaca_service.dart';
+import '../theme/app_theme.dart';
 
-/// Kartu cuaca stateful yang menyimpan `Future<Cuaca>` di `initState` sehingga
-/// rebuild dari parent (seperti perubahan `FavoritProvider`) tidak memicu
-/// pemanggilan ulang API cuaca.
+/// Kartu cuaca stateful bergaya pita instrumen Hijau Tua Melayu (`#174C3C`)
+/// dengan garis kunci Emas Songket (`#D6A84B`) di tepi atas.
+///
+/// Menyimpan `Future<Cuaca>` di `initState` sehingga rebuild dari parent
+/// (seperti perubahan `FavoritProvider`) tidak memicu pemanggilan ulang API.
+/// Tidak pernah memakai data cuaca statis — seluruh nilai berasal dari
+/// [CuacaService] (OpenWeather REST API) secara runtime.
 class CuacaCard extends StatefulWidget {
   final double lat;
   final double lon;
@@ -80,303 +86,353 @@ class _CuacaCardState extends State<CuacaCard> {
       future: _futureCuaca,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return _buildLoadingCard(context);
+          return _buildLoadingRibbon(context);
         }
         if (snapshot.hasError) {
-          return _buildErrorCard(context, snapshot.error);
+          return _buildErrorRibbon(context, snapshot.error);
         }
         if (snapshot.hasData) {
-          return _buildSuccessCard(context, snapshot.data!);
+          return _buildSuccessRibbon(context, snapshot.data!);
         }
-        return _buildErrorCard(context, 'Data cuaca tidak tersedia.');
+        return _buildErrorRibbon(context, 'Data cuaca tidak tersedia.');
       },
     );
   }
 
-  Widget _buildLoadingCard(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
-    return Card(
-      key: const Key('cuaca_card_loading'),
-      margin: EdgeInsets.zero,
-      elevation: 0.5,
-      color: colorScheme.surfaceContainerLowest,
-      shadowColor: colorScheme.shadow.withValues(alpha: 0.08),
-      surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: colorScheme.outlineVariant),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'CUACA SAAT INI',
-              style: textTheme.labelSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.8,
-                color: colorScheme.primary,
-              ),
-            ),
-            const SizedBox(height: 18),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                SizedBox(
-                  width: 24,
-                  height: 24,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.5,
-                    color: colorScheme.primary,
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Text(
-                  'Memuat data cuaca terkini...',
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-          ],
+  Widget _buildRibbonShell({
+    required Key cardKey,
+    required Widget child,
+  }) {
+    return Container(
+      key: cardKey,
+      width: double.infinity,
+      decoration: const BoxDecoration(
+        color: ConceptBColors.hijauTua,
+        border: Border(
+          top: BorderSide(
+            color: ConceptBColors.emasSongket,
+            width: 2.0,
+          ),
         ),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+      child: child,
+    );
+  }
+
+  Widget _buildOverline() {
+    return const Text(
+      'CUACA KONTEKSTUAL · OPENWEATHER',
+      style: TextStyle(
+        fontFamily: AppTheme.uiFontFamily,
+        fontFamilyFallback: ['Roboto'],
+        fontSize: 11,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 1.1,
+        color: Color(0xFFE7DBC6),
       ),
     );
   }
 
-  Widget _buildErrorCard(BuildContext context, Object? error) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
+  Widget _buildLoadingRibbon(BuildContext context) {
+    return _buildRibbonShell(
+      cardKey: const Key('cuaca_card_loading'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildOverline(),
+          const SizedBox(height: 12),
+          const Row(
+            children: [
+              SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.2,
+                  color: ConceptBColors.emasSongket,
+                ),
+              ),
+              SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'Memuat data cuaca terkini...',
+                  style: TextStyle(
+                    fontFamily: AppTheme.uiFontFamily,
+                    fontFamilyFallback: ['Roboto'],
+                    fontSize: 13.5,
+                    height: 1.35,
+                    color: ConceptBColors.warmWhite,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildErrorRibbon(BuildContext context, Object? error) {
     final pesan = _formatPesanError(error);
 
-    return Card(
-      key: const Key('cuaca_card_error'),
-      margin: EdgeInsets.zero,
-      elevation: 0.5,
-      color: colorScheme.errorContainer.withValues(alpha: 0.25),
-      shadowColor: colorScheme.shadow.withValues(alpha: 0.06),
-      surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: colorScheme.errorContainer),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 42,
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: colorScheme.errorContainer,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    Icons.wifi_off_rounded,
-                    size: 22,
-                    color: colorScheme.error,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Gagal memuat cuaca',
-                        style: textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: colorScheme.onSurface,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        pesan,
-                        style: textTheme.bodySmall?.copyWith(
-                          fontSize: 13,
-                          height: 1.4,
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            OutlinedButton.icon(
-              key: const Key('cuaca_coba_lagi_btn'),
-              onPressed: _muatUlang,
-              icon: const Icon(Icons.refresh, size: 18),
-              label: const Text('Coba lagi'),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: colorScheme.primary,
-                side: BorderSide(color: colorScheme.primary),
-                shape: const StadiumBorder(),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 18,
-                  vertical: 8,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSuccessCard(BuildContext context, Cuaca cuaca) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
-    return Card(
-      key: const Key('cuaca_card_success'),
-      margin: EdgeInsets.zero,
-      elevation: 0.5,
-      color: colorScheme.surfaceContainerLowest,
-      shadowColor: colorScheme.shadow.withValues(alpha: 0.08),
-      surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: colorScheme.outlineVariant),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'CUACA SAAT INI',
-              style: textTheme.labelSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.8,
-                color: colorScheme.primary,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Container(
-                  width: 54,
-                  height: 54,
-                  decoration: BoxDecoration(
-                    color: colorScheme.secondaryContainer.withValues(
-                      alpha: 0.6,
-                    ),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  alignment: Alignment.center,
-                  child: Image.network(
-                    cuaca.iconUrl,
-                    width: 46,
-                    height: 46,
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, _, _) => Icon(
-                      Icons.cloud_outlined,
-                      size: 30,
-                      color: colorScheme.onSecondaryContainer,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${cuaca.suhu.round()}°C',
-                        style: textTheme.headlineMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: colorScheme.onSurface,
-                        ),
-                      ),
-                      Text(
-                        _kapitalAwal(cuaca.deskripsi),
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                Expanded(
-                  child: _CuacaMetricPill(
-                    icon: Icons.water_drop_outlined,
-                    label: 'Kelembapan ${cuaca.kelembapan}%',
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _CuacaMetricPill(
-                    icon: Icons.air,
-                    label:
-                        'Angin ${cuaca.kecepatanAngin.toStringAsFixed(1)} m/s',
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Lencana metrik kecil (kelembapan / kecepatan angin) di bagian bawah [CuacaCard].
-class _CuacaMetricPill extends StatelessWidget {
-  final IconData icon;
-  final String label;
-
-  const _CuacaMetricPill({
-    required this.icon,
-    required this.label,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
+    return _buildRibbonShell(
+      cardKey: const Key('cuaca_card_error'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            icon,
-            size: 16,
-            color: colorScheme.primary,
+          _buildOverline(),
+          const SizedBox(height: 14),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: ConceptBColors.maroonMelayu,
+                  borderRadius: BorderRadius.circular(
+                    ConceptBMetrics.controlRadius,
+                  ),
+                  border: Border.all(
+                    color: ConceptBColors.emasSongket.withValues(alpha: 0.45),
+                  ),
+                ),
+                child: const Icon(
+                  Icons.wifi_off_rounded,
+                  size: 19,
+                  color: ConceptBColors.warmWhite,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Gagal memuat cuaca',
+                      style: AppTheme.editorialTitle(
+                        fontSize: 17,
+                        color: ConceptBColors.warmWhite,
+                        height: 1.2,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      pesan,
+                      style: const TextStyle(
+                        fontFamily: AppTheme.uiFontFamily,
+                        fontFamilyFallback: ['Roboto'],
+                        fontSize: 12.5,
+                        height: 1.4,
+                        color: Color(0xFFE7E2D8),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 6),
-          Flexible(
-            child: Text(
-              label,
-              overflow: TextOverflow.ellipsis,
-              style: textTheme.bodySmall?.copyWith(
-                fontWeight: FontWeight.w500,
-                color: colorScheme.onSurfaceVariant,
+          const SizedBox(height: 14),
+          OutlinedButton.icon(
+            key: const Key('cuaca_coba_lagi_btn'),
+            onPressed: _muatUlang,
+            icon: const Icon(Icons.refresh_rounded, size: 17),
+            label: const Text('Coba lagi'),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(
+                ConceptBMetrics.minTouchTarget,
+                ConceptBMetrics.minTouchTarget,
+              ),
+              backgroundColor: ConceptBColors.warmWhite,
+              foregroundColor: ConceptBColors.hijauTua,
+              side: const BorderSide(color: ConceptBColors.emasSongket),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(
+                  ConceptBMetrics.controlRadius,
+                ),
+              ),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 10,
+              ),
+              textStyle: const TextStyle(
+                fontFamily: AppTheme.uiFontFamily,
+                fontFamilyFallback: ['Roboto'],
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildSuccessRibbon(BuildContext context, Cuaca cuaca) {
+    final textScale = MediaQuery.textScalerOf(context).scale(14) / 14.0;
+
+    return _buildRibbonShell(
+      cardKey: const Key('cuaca_card_success'),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final stackMetrics =
+              constraints.maxWidth < 312 || textScale > 1.25;
+
+          final primaryCluster = Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF103A2D),
+                  borderRadius: BorderRadius.circular(
+                    ConceptBMetrics.controlInnerRadius,
+                  ),
+                  border: Border.all(
+                    color: ConceptBColors.emasSongket.withValues(alpha: 0.35),
+                  ),
+                ),
+                alignment: Alignment.center,
+                child: Image.network(
+                  cuaca.iconUrl,
+                  width: 34,
+                  height: 34,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, _, _) => const Icon(
+                    Icons.cloud_outlined,
+                    size: 22,
+                    color: ConceptBColors.warmWhite,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 6,
+                  runSpacing: 2,
+                  children: [
+                    Text(
+                      '${cuaca.suhu.round()}°C',
+                      style: AppTheme.editorialTitle(
+                        fontSize: 23,
+                        height: 1.1,
+                        color: ConceptBColors.warmWhite,
+                      ),
+                    ),
+                    const Text(
+                      '·',
+                      style: TextStyle(
+                        fontFamily: AppTheme.editorialFontFamily,
+                        fontFamilyFallback: ['Georgia', 'serif'],
+                        fontSize: 19,
+                        fontWeight: FontWeight.w700,
+                        color: ConceptBColors.emasSongket,
+                      ),
+                    ),
+                    Text(
+                      _kapitalAwal(cuaca.deskripsi),
+                      style: AppTheme.editorialTitle(
+                        fontSize: 18,
+                        height: 1.15,
+                        color: ConceptBColors.warmWhite,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+
+          final metricsColumn = Column(
+            crossAxisAlignment: stackMetrics
+                ? CrossAxisAlignment.start
+                : CrossAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Kelembapan ${cuaca.kelembapan}%',
+                style: const TextStyle(
+                  fontFamily: AppTheme.uiFontFamily,
+                  fontFamilyFallback: ['Roboto'],
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  height: 1.35,
+                  color: ConceptBColors.warmWhite,
+                ),
+              ),
+              Text(
+                'Angin ${cuaca.kecepatanAngin.toStringAsFixed(1)} m/s',
+                style: const TextStyle(
+                  fontFamily: AppTheme.uiFontFamily,
+                  fontFamilyFallback: ['Roboto'],
+                  fontSize: 11.5,
+                  height: 1.35,
+                  color: Color(0xFFD7E4DF),
+                ),
+              ),
+            ],
+          );
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildOverline(),
+              const SizedBox(height: 12),
+              if (stackMetrics) ...[
+                primaryCluster,
+                const SizedBox(height: 10),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF103A2D),
+                    borderRadius: BorderRadius.circular(
+                      ConceptBMetrics.controlInnerRadius,
+                    ),
+                  ),
+                  child: Wrap(
+                    spacing: 14,
+                    runSpacing: 4,
+                    children: [
+                      Text(
+                        'Kelembapan ${cuaca.kelembapan}%',
+                        style: const TextStyle(
+                          fontFamily: AppTheme.uiFontFamily,
+                          fontFamilyFallback: ['Roboto'],
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: ConceptBColors.warmWhite,
+                        ),
+                      ),
+                      Text(
+                        'Angin ${cuaca.kecepatanAngin.toStringAsFixed(1)} m/s',
+                        style: const TextStyle(
+                          fontFamily: AppTheme.uiFontFamily,
+                          fontFamilyFallback: ['Roboto'],
+                          fontSize: 11.5,
+                          color: Color(0xFFD7E4DF),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ] else
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(child: primaryCluster),
+                    const SizedBox(width: 10),
+                    metricsColumn,
+                  ],
+                ),
+            ],
+          );
+        },
       ),
     );
   }

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+ (API 31+) Native Splash Screen V2.1 saat mode malam OS aktif -->
+    <style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">
+        <item name="android:windowSplashScreenBackground">@color/splash_hijau_melayu</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_crest_v21</item>
+        <item name="android:windowSplashScreenAnimationDuration">0</item>
+        <item name="android:statusBarColor">@color/splash_hijau_melayu</item>
+        <item name="android:navigationBarColor">@color/splash_hijau_melayu</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <!-- Tema normal pasca-splash konsisten Riau Forest agar transisi bebas kedip -->
+    <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <item name="android:windowBackground">@color/splash_hijau_melayu</item>
+    </style>
+</resources>

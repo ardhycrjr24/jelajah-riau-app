@@ -7,10 +7,13 @@ import 'package:provider/provider.dart';
 import 'data/db_helper.dart';
 import 'providers/favorit_provider.dart';
 import 'screens/login_screen.dart';
+import 'screens/splash_screen.dart';
 import 'theme/app_theme.dart';
 
 void main() {
-  runApp(const JelajahRiauApp());
+  // Entry point aplikasi memakai Splash V2.1, sedangkan pengujian dan
+  // pemanggilan `JelajahRiauApp()` biasa tetap langsung ke LoginScreen.
+  runApp(const JelajahRiauApp(showSplash: true));
 }
 
 /// Konfigurasi [ScrollBehavior] tingkat aplikasi yang menonaktifkan efek visual
@@ -36,9 +39,14 @@ class NoOverscrollScrollBehavior extends MaterialScrollBehavior {
 class JelajahRiauApp extends StatelessWidget {
   final FavoritStorage? favoritStorage;
 
+  /// Menampilkan Splash V2.1 sebelum LoginScreen. Default `false` agar seluruh
+  /// pengujian P8–P12 yang sudah ada tetap memulai alur dari LoginScreen.
+  final bool showSplash;
+
   const JelajahRiauApp({
     super.key,
     this.favoritStorage,
+    this.showSplash = false,
   });
 
   @override
@@ -51,7 +59,7 @@ class JelajahRiauApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         scrollBehavior: const NoOverscrollScrollBehavior(),
         theme: AppTheme.lightTheme,
-        home: const LoginScreen(),
+        home: showSplash ? const SplashScreen() : const LoginScreen(),
       ),
     );
   }

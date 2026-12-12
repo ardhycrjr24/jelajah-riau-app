@@ -12,6 +12,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jelajah_riau/main.dart';
+import 'package:jelajah_riau/theme/app_theme.dart';
+import 'package:jelajah_riau/widgets/jelajah_crest.dart';
 
 import 'helpers/fake_favorit_storage.dart';
 
@@ -42,34 +44,46 @@ Directory? _findFlutterMaterialFontsDir() {
   return null;
 }
 
-/// Memuat font sistem Android (`Roboto` & `MaterialIcons`).
-Future<void> _loadMaterialFonts() async {
+/// Memuat font OFL lokal (`Playfair Display`, `Lato`) serta `Roboto` &
+/// `MaterialIcons` agar screenshot test menampilkan tipografi aktual.
+Future<void> _loadAllFonts() async {
+  Future<void> loadFamily(String family, List<String> paths) async {
+    final loader = FontLoader(family);
+    for (final path in paths) {
+      final file = File(path);
+      if (file.existsSync()) {
+        final bytes = await file.readAsBytes();
+        loader.addFont(Future.value(ByteData.sublistView(bytes)));
+      }
+    }
+    await loader.load();
+  }
+
+  await loadFamily(AppTheme.editorialFontFamily, const [
+    'assets/fonts/PlayfairDisplay-Regular.ttf',
+    'assets/fonts/PlayfairDisplay-SemiBold.ttf',
+    'assets/fonts/PlayfairDisplay-Bold.ttf',
+  ]);
+
+  await loadFamily(AppTheme.uiFontFamily, const [
+    'assets/fonts/Lato-Regular.ttf',
+    'assets/fonts/Lato-Medium.ttf',
+    'assets/fonts/Lato-SemiBold.ttf',
+    'assets/fonts/Lato-Bold.ttf',
+  ]);
+
   final fontsDir = _findFlutterMaterialFontsDir();
   if (fontsDir == null) return;
 
-  final robotoLoader = FontLoader('Roboto');
-  const robotoFiles = [
-    'Roboto-Regular.ttf',
-    'Roboto-Medium.ttf',
-    'Roboto-Bold.ttf',
-    'Roboto-Light.ttf',
-  ];
-  for (final fileName in robotoFiles) {
-    final file = File('${fontsDir.path}/$fileName');
-    if (file.existsSync()) {
-      final bytes = await file.readAsBytes();
-      robotoLoader.addFont(Future.value(ByteData.sublistView(bytes)));
-    }
-  }
-  await robotoLoader.load();
-
-  final iconsFile = File('${fontsDir.path}/MaterialIcons-Regular.otf');
-  if (iconsFile.existsSync()) {
-    final iconsLoader = FontLoader('MaterialIcons');
-    final bytes = await iconsFile.readAsBytes();
-    iconsLoader.addFont(Future.value(ByteData.sublistView(bytes)));
-    await iconsLoader.load();
-  }
+  await loadFamily('Roboto', [
+    '${fontsDir.path}/Roboto-Regular.ttf',
+    '${fontsDir.path}/Roboto-Medium.ttf',
+    '${fontsDir.path}/Roboto-Bold.ttf',
+    '${fontsDir.path}/Roboto-Light.ttf',
+  ]);
+  await loadFamily('MaterialIcons', [
+    '${fontsDir.path}/MaterialIcons-Regular.otf',
+  ]);
 }
 
 /// Menyimpan frame `RepaintBoundary` ke file PNG resolusi 2x.
@@ -103,7 +117,7 @@ void main() {
 
       debugDefaultTargetPlatformOverride = TargetPlatform.android;
       try {
-        await tester.runAsync(_loadMaterialFonts);
+        await tester.runAsync(_loadAllFonts);
 
         final boundaryKey = GlobalKey();
         await tester.pumpWidget(
@@ -112,6 +126,15 @@ void main() {
             child: JelajahRiauApp(favoritStorage: FakeFavoritStorage()),
           ),
         );
+        await tester.pumpAndSettle();
+
+        // Precache crest agar logo kapal layar ikut terekam di screenshot.
+        await tester.runAsync(() async {
+          await precacheImage(
+            const AssetImage(JelajahCrest.assetPath),
+            boundaryKey.currentContext!,
+          );
+        });
         await tester.pumpAndSettle();
 
         // 1. Layar Login (normal terisi akun dummy)

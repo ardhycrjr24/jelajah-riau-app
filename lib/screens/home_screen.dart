@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
 import 'daftar_screen.dart';
 import 'favorit_screen.dart';
 import 'profil_screen.dart';
@@ -27,8 +28,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
     return Scaffold(
       body: IndexedStack(
         index: _selectedIndex,
@@ -41,38 +40,69 @@ class _HomeScreenState extends State<HomeScreen> {
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Divider(
+          const Divider(
             height: 1,
             thickness: 1,
-            color: colorScheme.outlineVariant,
+            color: ConceptBColors.hairlineRule,
           ),
-          NavigationBar(
-            selectedIndex: _selectedIndex,
-            backgroundColor: colorScheme.surfaceContainer,
-            indicatorColor: colorScheme.secondaryContainer,
-            surfaceTintColor: Colors.transparent,
-            onDestinationSelected: (index) {
-              setState(() {
-                _selectedIndex = index;
-              });
-            },
-            destinations: const [
-              NavigationDestination(
-                icon: Icon(Icons.explore_outlined),
-                selectedIcon: Icon(Icons.explore),
-                label: 'Jelajah',
+          NavigationBarTheme(
+            data: NavigationBarThemeData(
+              height: 68,
+              backgroundColor: ConceptBColors.warmWhite,
+              surfaceTintColor: Colors.transparent,
+              indicatorColor: ConceptBColors.maroonTint,
+              indicatorShape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(
+                  ConceptBMetrics.controlRadius,
+                ),
               ),
-              NavigationDestination(
-                icon: Icon(Icons.favorite_border),
-                selectedIcon: Icon(Icons.favorite),
-                label: 'Favorit',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.person_outline),
-                selectedIcon: Icon(Icons.person),
-                label: 'Profil',
-              ),
-            ],
+              iconTheme: WidgetStateProperty.resolveWith((states) {
+                final isSelected = states.contains(WidgetState.selected);
+                return IconThemeData(
+                  size: 22,
+                  color: isSelected
+                      ? ConceptBColors.maroonMelayu
+                      : ConceptBColors.hijauNavInactive,
+                );
+              }),
+              labelTextStyle: WidgetStateProperty.resolveWith((states) {
+                final isSelected = states.contains(WidgetState.selected);
+                return TextStyle(
+                  fontFamily: AppTheme.uiFontFamily,
+                  fontFamilyFallback: const ['Roboto'],
+                  fontSize: 11.5,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                  color: isSelected
+                      ? ConceptBColors.maroonMelayu
+                      : ConceptBColors.hijauNavInactive,
+                );
+              }),
+            ),
+            child: NavigationBar(
+              selectedIndex: _selectedIndex,
+              onDestinationSelected: (index) {
+                setState(() {
+                  _selectedIndex = index;
+                });
+              },
+              destinations: const [
+                NavigationDestination(
+                  icon: Icon(Icons.explore_outlined),
+                  selectedIcon: Icon(Icons.explore),
+                  label: 'Jelajah',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.favorite_border),
+                  selectedIcon: Icon(Icons.favorite),
+                  label: 'Favorit',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.person_outline),
+                  selectedIcon: Icon(Icons.person),
+                  label: 'Profil',
+                ),
+              ],
+            ),
           ),
         ],
       ),

@@ -1,9 +1,13 @@
 // lib/screens/login_screen.dart
 // Layar autentikasi dummy (P9/P10) dengan validasi form dan simulasi loading 1 detik.
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
 import '../utils/validators.dart';
+import '../widgets/jelajah_crest.dart';
 import 'home_screen.dart';
 import 'register_screen.dart';
 
@@ -55,9 +59,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (email == _dummyEmail && password == _dummyPassword) {
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute<void>(
-          builder: (_) => HomeScreen(email: email),
-        ),
+        MaterialPageRoute<void>(builder: (_) => HomeScreen(email: email)),
       );
       return;
     }
@@ -71,9 +73,7 @@ class _LoginScreenState extends State<LoginScreen> {
       ..showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           content: const Text('Email atau password salah'),
         ),
       );
@@ -84,9 +84,7 @@ class _LoginScreenState extends State<LoginScreen> {
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     Navigator.push(
       context,
-      MaterialPageRoute<void>(
-        builder: (_) => const RegisterScreen(),
-      ),
+      MaterialPageRoute<void>(builder: (_) => const RegisterScreen()),
     );
   }
 
@@ -101,9 +99,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     return InputDecoration(
       hintText: hintText,
-      hintStyle: textTheme.bodyLarge?.copyWith(
-        color: colorScheme.outline,
-      ),
+      hintStyle: textTheme.bodyLarge?.copyWith(color: colorScheme.outline),
       filled: true,
       fillColor: _isLoading
           ? colorScheme.surfaceContainerLow
@@ -112,9 +108,7 @@ class _LoginScreenState extends State<LoginScreen> {
       prefixIcon: Icon(
         prefixIcon,
         size: 20,
-        color: _isLoading
-            ? colorScheme.outline
-            : colorScheme.onSurfaceVariant,
+        color: _isLoading ? colorScheme.outline : colorScheme.onSurfaceVariant,
       ),
       suffixIcon: suffixIcon,
       enabledBorder: OutlineInputBorder(
@@ -145,41 +139,49 @@ class _LoginScreenState extends State<LoginScreen> {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
+    final screenSize = MediaQuery.sizeOf(context);
+
+    // Logo mengikuti lebar dan tinggi layar agar tetap proporsional pada
+    // Android kecil maupun besar. Layar pendek memakai komposisi lebih ringkas
+    // supaya tautan Daftar tetap terlihat tanpa mengubah desain kartu form.
+    final compact = screenSize.height < 700;
+    final crestSize = math
+        .min(screenSize.width * 0.27, screenSize.height * 0.14)
+        .clamp(84.0, 112.0)
+        .toDouble();
+    final titleSize = compact ? 32.0 : 34.0;
+
     return Scaffold(
+      backgroundColor: ConceptBColors.ivoryBg,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+            padding: EdgeInsets.symmetric(
+              horizontal: 20,
+              vertical: compact ? 16 : 24,
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Header identitas aplikasi Jelajah Riau
+                // Header identitas aplikasi memakai logo kapal layar yang sama
+                // dengan Splash Screen V2.1, tanpa kotak atau ikon generik.
                 Column(
                   children: [
-                    Container(
-                      width: 64,
-                      height: 64,
-                      decoration: BoxDecoration(
-                        color: colorScheme.primaryContainer,
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      child: Icon(
-                        Icons.explore,
-                        size: 32,
-                        color: colorScheme.onPrimaryContainer,
-                      ),
+                    JelajahCrest(
+                      key: const Key('login_crest'),
+                      size: crestSize,
                     ),
-                    const SizedBox(height: 14),
+                    SizedBox(height: compact ? 4 : 8),
                     Text(
                       'Jelajah Riau',
                       textAlign: TextAlign.center,
-                      style: textTheme.headlineMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: colorScheme.onSurface,
+                      style: AppTheme.editorialTitle(
+                        fontSize: titleSize,
+                        color: AppColors.riauForest,
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    SizedBox(height: compact ? 4 : 6),
                     Text(
                       'Panduan 12 Kabupaten & Kota di Provinsi Riau',
                       textAlign: TextAlign.center,
@@ -189,7 +191,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 28),
+                SizedBox(height: compact ? 18 : 28),
 
                 // Kartu form login Material 3
                 Card(

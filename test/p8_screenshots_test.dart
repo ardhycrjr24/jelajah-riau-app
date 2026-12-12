@@ -12,6 +12,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jelajah_riau/main.dart';
+import 'package:jelajah_riau/screens/daftar_screen.dart';
 
 import 'helpers/fake_favorit_storage.dart';
 
@@ -141,7 +142,22 @@ void main() {
         }
 
         // 2. Layar Detail (Bengkalis)
-        await tester.tap(find.text('Bengkalis'));
+        final daftarScrollable = find.descendant(
+          of: find.descendant(
+            of: find.byType(DaftarScreen),
+            matching: find.byType(ListView),
+          ),
+          matching: find.byType(Scrollable),
+        );
+        final bengkalisItem = find.byKey(const Key('koridor_item_3'));
+        await tester.scrollUntilVisible(
+          bengkalisItem,
+          240,
+          scrollable: daftarScrollable,
+          maxScrolls: 20,
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(bengkalisItem);
         await tester.pumpAndSettle();
         expect(find.text('Kabupaten Bengkalis'), findsOneWidget);
         if (_captureEnabled) {

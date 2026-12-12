@@ -12,6 +12,7 @@ import 'package:jelajah_riau/data/kab_kota_data.dart';
 import 'package:jelajah_riau/data/kontak.dart';
 import 'package:jelajah_riau/main.dart';
 import 'package:jelajah_riau/providers/favorit_provider.dart';
+import 'package:jelajah_riau/screens/daftar_screen.dart';
 import 'package:jelajah_riau/screens/detail_screen.dart';
 import 'package:jelajah_riau/screens/favorit_screen.dart';
 import 'package:jelajah_riau/screens/home_screen.dart';
@@ -43,6 +44,26 @@ Future<void> _submitLoginAdmin(WidgetTester tester) async {
   await tester.tap(find.byKey(const Key('login_submit_btn')));
   await tester.pump();
   await tester.pump(const Duration(seconds: 1));
+  await tester.pumpAndSettle();
+}
+
+Future<void> _bukaDetailBengkalisDariDaftar(WidgetTester tester) async {
+  final listScrollable = find.descendant(
+    of: find.descendant(
+      of: find.byType(DaftarScreen),
+      matching: find.byType(ListView),
+    ),
+    matching: find.byType(Scrollable),
+  );
+  final bengkalisItem = find.byKey(const Key('koridor_item_3'));
+  await tester.scrollUntilVisible(
+    bengkalisItem,
+    240,
+    scrollable: listScrollable,
+    maxScrolls: 20,
+  );
+  await tester.pumpAndSettle();
+  await tester.tap(bengkalisItem);
   await tester.pumpAndSettle();
 }
 
@@ -322,8 +343,7 @@ void main() {
         await _loginDenganStorage(tester, storage);
 
         // Buka Detail Bengkalis
-        await tester.tap(find.text('Bengkalis'));
-        await tester.pumpAndSettle();
+        await _bukaDetailBengkalisDariDaftar(tester);
 
         expect(find.byIcon(Icons.favorite_border), findsOneWidget);
         expect(find.byIcon(Icons.favorite), findsNothing);
@@ -426,8 +446,7 @@ void main() {
         final storage = FakeFavoritStorage(writeCompleter: writeCompleter);
         await _loginDenganStorage(tester, storage);
 
-        await tester.tap(find.text('Bengkalis'));
-        await tester.pumpAndSettle();
+        await _bukaDetailBengkalisDariDaftar(tester);
 
         final btnFinder = find.byKey(const Key('detail_favorit_btn'));
 
@@ -569,8 +588,7 @@ void main() {
         await _loginDenganStorage(tester, storage);
 
         // Tambah Bengkalis ke favorit
-        await tester.tap(find.text('Bengkalis'));
-        await tester.pumpAndSettle();
+        await _bukaDetailBengkalisDariDaftar(tester);
         await tester.tap(find.byKey(const Key('detail_favorit_btn')));
         await tester.pumpAndSettle();
         await tester.pageBack();
@@ -610,8 +628,7 @@ void main() {
         final storage = FakeFavoritStorage(failAdd: true);
         await _loginDenganStorage(tester, storage);
 
-        await tester.tap(find.text('Bengkalis'));
-        await tester.pumpAndSettle();
+        await _bukaDetailBengkalisDariDaftar(tester);
 
         await tester.tap(find.byKey(const Key('detail_favorit_btn')));
         await tester.pumpAndSettle();

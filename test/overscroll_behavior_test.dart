@@ -75,7 +75,13 @@ void main() {
           expect(find.byType(GlowingOverscrollIndicator), findsNothing);
 
           // 4. DetailScreen
-          await tester.tap(find.text('Pekanbaru').first);
+          final pekanbaruItem = find.byKey(const Key('koridor_item_1'));
+          await tester.scrollUntilVisible(
+            pekanbaruItem,
+            220,
+            scrollable: _daftarListScrollable(),
+          );
+          await tester.tap(pekanbaruItem);
           await tester.pumpAndSettle();
           expect(find.byType(DetailScreen), findsOneWidget);
           expect(find.byType(StretchingOverscrollIndicator), findsNothing);
@@ -181,7 +187,13 @@ void main() {
           await tester.pumpAndSettle();
           await _loginDemo(tester);
 
-          await tester.tap(find.text('Pekanbaru').first);
+          final pekanbaruItem = find.byKey(const Key('koridor_item_1'));
+          await tester.scrollUntilVisible(
+            pekanbaruItem,
+            220,
+            scrollable: _daftarListScrollable(),
+          );
+          await tester.tap(pekanbaruItem);
           await tester.pumpAndSettle();
           expect(find.byType(DetailScreen), findsOneWidget);
 

@@ -109,3 +109,36 @@ Catatan ini hanya merekam aktivitas nyata yang sudah dilakukan pada proyek ini.
   - Menggunakan `SingleChildScrollView` + sticky top bar dan `DecorationImage(AssetImage)` pada `DetailScreen` agar `ensureVisible` P11 (`P11-W04`/`P11-W05`) serta selector `find.byType(Image)` P12 (`P12-W01`) lulus 100% tanpa mengubah test P11–P12.
   - Memperluas `maxLines: 2` pada ringkasan kartu lebar dan baris kredit foto hero Detail pasca-inspeksi visual 6 PNG agar teks & lisensi `(CC BY-SA 4.0)` tampil utuh.
 - **Verifikasi Akhir:** `flutter analyze` → `No issues found!` (0 error, 0 warning relevan, 0 deprecated, 0 info); `dart fix --dry-run` → `Nothing to fix!`; regresi otomatis (`REKOMENDASI TEKNIS`) → **78/78 lulus** (11 suite P8–P12); 6 screenshot Flutter Test Renderer (`393 × 852 dp @ 2x`) tersimpan di `docs/testing/P08/v2.1/screenshots/`. Uji manual 7 kasus P8 di emulator/HP Android tetap dicatat jujur berstatus **`PENDING`**.
+
+
+## 2026-12-12 — V4 Concept B, Splash V2.1, Identitas Login, dan Verifikasi Final
+
+15. **Penyelarasan antarmuka Home/Direktori/Detail ke V4 Concept B refined (13.16–13.56)**
+    - Memperbarui `lib/screens/home_screen.dart`, `lib/screens/daftar_screen.dart`, `lib/screens/detail_screen.dart`, `lib/widgets/kab_kota_card.dart` (varian `atlasRow`), serta menambahkan `lib/widgets/atlas_buttons.dart` dan `lib/data/kab_kota_koridor.dart`.
+    - Menambahkan `test/concept_b_atlas_test.dart` sebagai pengujian struktur atlas (koridor, kartu direktori, tombol).
+    - Rujukan visual yang dipakai adalah *V4 Concept B refined* (`design/v4-hybrid-melayu/exports/14`–`16`), bukan V4 Tahap C hybrid (`08`–`12`) maupun V2.1 M4 Home/Detail. Keputusan ini dicatat pada `docs/design/RUJUKAN_DESAIN_FINAL.md`.
+
+16. **Splash Screen V2.1 (Flutter + native Android)**
+    - Menambahkan `lib/screens/splash_screen.dart` dengan komposisi: foto Pantai Pesona, scrim hijau hutan, crest Lancang Kuning, wordmark Playfair, motif songket, tagline, lokasi, dan progress intro.
+    - Menambahkan `lib/widgets/jelajah_crest.dart` sebagai satu-satunya widget logo bersama untuk Splash dan Login (`assets/images/splash-crest.png`).
+    - Aset baru: `assets/images/splash-crest.png`, `assets/images/splash-motif.png`, `assets/images/bengkalis-pantai-pesona-rupat.jpg`.
+    - Resource native splash: `res/drawable-nodpi/` (5 PNG), `res/values-v31/styles.xml`, `res/values-night-v31/styles.xml`, `res/values/colors.xml`, serta pembaruan `res/drawable*/launch_background.xml` dan `res/values*/styles.xml`.
+    - `lib/main.dart` menjalankan `JelajahRiauApp(showSplash: true)`; alur: native splash → intro 1.250 ms (+ jeda handoff 120 ms) → fade 320 ms → `LoginScreen`. `windowSplashScreenAnimationDuration = 0` pada Android 12+.
+
+17. **Identitas LoginScreen V2.1**
+    - `lib/screens/login_screen.dart` memakai crest kapal layar yang sama, latar Gading `#F4EBDD` (`ConceptBColors.ivoryBg`), judul Playfair Display hijau hutan, dan subjudul lama dipertahankan.
+    - Ikon kompas generik dan kotak turquoise lama dihapus dari header. Proporsi crest responsif (`min(width × 0.27, height × 0.14)`, 84–112 dp) dengan komposisi ringkas pada layar < 700 dp.
+    - Validasi, ikon mata, tombol `Masuk`, loading, dan navigasi `Daftar` tidak diubah.
+
+18. **Pengujian dan Verifikasi**
+    - Menambahkan `test/splash_v21_test.dart` dan `test/login_v21_test.dart`; memperbarui harness screenshot P8/P9 agar memuat font Playfair/Lato dan mem-*precache* crest.
+    - `flutter analyze` → **No issues found**; `flutter test` → **97/97 lulus**.
+    - Screenshot bukti P09 diregenerasi agar sesuai header login baru.
+    - Verifikasi emulator `jelajah_riau_pixel` (Android 16/API 36, 1080×2400): cold start 2,6–3,8 detik, native splash tanpa layar putih, intro → Login → Home → Detail berjalan, toggle password dan navigasi `Daftar` berfungsi, `#F4EBDD` terverifikasi dari piksel, tidak ada overflow pada logcat.
+    - Bukti lokal (di-*ignore* Git): `demo-output/final-verification/`, `demo-output/splash-v2.1/`, `demo-output/login-v21/`.
+
+19. **Audit dan Pembersihan Repository (dokumentasi saja, tanpa mengubah kode)**
+    - Menetapkan dua rujukan desain resmi (Splash/Login: V2.1 M4 `rev4` + branding M3; Home/Direktori/Detail/tombol: V4 Concept B refined) pada `docs/design/RUJUKAN_DESAIN_FINAL.md`.
+    - Memperbarui `FINAL_COMPLIANCE_AUDIT.md` (RT-03 dan status Splash), `README.md`, `LOG_PROMPT.md`, `IMPLEMENTATION_HANDOFF.md`, dan `TAHAP_C_FINAL_SPECIFICATION.md` agar sesuai implementasi aktual.
+    - Mempertahankan seluruh arsip desain V1–V4 beserta semua revisi `.figcraft` dan `assets/photos/`; `demo-output/` tetap di-*ignore*.
+    - Tidak melakukan staging, commit, atau push.
