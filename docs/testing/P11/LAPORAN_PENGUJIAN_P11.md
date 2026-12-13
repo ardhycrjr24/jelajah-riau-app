@@ -1,9 +1,10 @@
 # Laporan Pengujian — Pertemuan 11 (P11): Fitur Native & SQLite
 
 - **Proyek:** Jelajah Riau (`jelajah_riau`)
-- **Lingkungan Pengujian:** macOS Apple Silicon · Flutter `3.47.2` (stable) · Dart `3.13.2` · `flutter_test` (Dart VM)
-- **Status Perangkat/Emulator Android pada Host:** Belum tersedia (`flutter doctor`: `[✗] Android toolchain - Unable to locate Android SDK`)
-- **Tanggal Pengujian:** 2026-12-09
+- **Lingkungan Pengujian Otomatis:** macOS Apple Silicon · Flutter `3.47.2` (stable) · Dart `3.13.2` · `flutter_test` (Dart VM)
+- **Lingkungan Pengujian Live:** Emulator Android `jelajah_riau_pixel` (`emulator-5554`) · Android 16 / API 36 · 1080×2400 px @ 420 dpi · APK debug
+- **Status Perangkat/Emulator Android pada Host:** **Tersedia sejak 12 Desember 2026** dan dipakai untuk uji live 13 Desember 2026. Keterangan lama ("Android SDK/AVD belum tersedia") tidak lagi berlaku.
+- **Tanggal Pengujian:** 2026-12-09 (otomatis Dart VM) · pembaruan live **2026-12-13**
 - **Acuan:** [`BRIEF.md`](../../../BRIEF.md), `Jobsheet P11 Fitur Native dan SQLite.docx`, `P11 Fitur Native dan SQLite.pptx`, [`RENCANA_IMPLEMENTASI_P11.md`](./RENCANA_IMPLEMENTASI_P11.md)
 
 ---
@@ -12,7 +13,8 @@
 
 - `flutter analyze`: **No issues found!** (`0` error, `0` warning, `0` deprecated)
 - `dart fix --dry-run`: **Nothing to fix!**
-- `flutter test -r compact -j 1`: **60 / 60 pengujian otomatis lulus** di seluruh **8 berkas test** (41 pengujian P8–P10 tetap lulus utuh + 19 pengujian baru P11):
+- **Pembaruan 13 Desember 2026:** `flutter test` → **97 / 97 pengujian lulus** pada seluruh suite proyek (termasuk suite Splash/Login V2.1 dan atlas V4).
+- Catatan historis 9 Desember 2026: cakupan P11 saat itu **60 / 60 lulus** pada **8 berkas test** (41 pengujian P8–P10 + 19 pengujian P11):
 
 | Berkas Test | Cakupan | Jumlah Test | Hasil |
 | :--- | :--- | :---: | :---: |
@@ -24,12 +26,12 @@
 | `test/p10_screenshots_test.dart` | Verifikasi tampilan & perekaman screenshot P10 | 1 | Lulus (1/1) |
 | `test/p11_favorit_native_test.dart` | Unit test `FavoritProvider` (9) & widget test P11 (9) pada Dart VM | 18 | Lulus (18/18) |
 | `test/p11_screenshots_test.dart` | Verifikasi tampilan & perekaman 4 screenshot P11 | 1 | Lulus (1/1) |
-| **Total** | **Seluruh suite otomatis P8–P11 (Dart VM)** | **60** | **Lulus (60/60)** |
+| **Total** | **Cakupan P11 pada 9 Des 2026 (Dart VM)** | **60** | **Lulus (60/60 saat itu)** |
 
 > **Penegasan Batasan Pengujian (Pelaporan Jujur):**
 > 1. Pengujian otomatis P11 di Dart VM menggunakan `FakeFavoritStorage` (`test/helpers/fake_favorit_storage.dart`) dan callback mock peluncur URL, **bukan** plugin SQLite native (`sqflite`), browser Android nyata, atau dialer Android nyata.
-> 2. Lulusnya 60/60 pengujian otomatis di Dart VM **tidak dilaporkan sebagai bukti bahwa SQLite native, browser Android, atau dialer Android telah diverifikasi di perangkat**.
-> 3. **Kasus 3** (menutup aplikasi sepenuhnya dari *Recent Apps* lalu membuka ulang), **Kasus 6** (membuka halaman Wikipedia di browser Android nyata beserta screenshot-nya), dan **Kasus 7** (membuka dialer Android nyata) **tetap berstatus `PENDING`** sampai diverifikasi langsung pada emulator atau perangkat Android fisik.
+> 2. Lulusnya pengujian otomatis di Dart VM **bukan** bukti bahwa SQLite native, browser Android, atau dialer Android berfungsi di perangkat. Bukti live dicatat terpisah pada §3 dan §6 berdasarkan pengujian 13 Desember 2026 di emulator.
+> 3. **Kasus 3, 6, dan 7 kini `PASS`** pada pengujian live Android (13 Des 2026). **Kasus 1, 2, 4, 5, dan 8 tetap `PENDING`** karena belum diuji sistematis di perangkat; statusnya tidak diubah.
 
 ---
 
@@ -52,11 +54,11 @@ Seluruh package diverifikasi langsung dari `https://pub.dev/packages/<nama>` pad
 | :-: | :--- | :--- | :---: | :---: |
 | 1 | Di Detail Bengkalis, tap ikon hati | Ikon berubah penuh (`Icons.favorite`) | ✓ Lulus (`P11-W01`) | **`PENDING`** |
 | 2 | Buka tab Favorit | Bengkalis muncul (memakai `KabKotaCard`) | ✓ Lulus (`P11-W01`, `p11_screenshots_test`) | **`PENDING`** |
-| 3 | Tutup aplikasi sepenuhnya (swipe dari *Recent Apps*), lalu buka lagi | Bengkalis masih di Favorit | Simulasi logika saja (`P11-U08` pada fake storage — **bukan** bukti SQLite native) | **`PENDING`** *(wajib force-close/swipe Recent Apps pada Android)* |
+| 3 | Tutup aplikasi sepenuhnya (swipe dari *Recent Apps*), lalu buka lagi | Bengkalis masih di Favorit | Simulasi logika saja (`P11-U08` pada fake storage — **bukan** bukti SQLite native) | **`PASS`** (13 Des 2026, emulator) — proses ditutup penuh dengan `adb shell am force-stop` (setara swipe *Recent Apps*), cold start 2.657 ms, login ulang, tab Favorit tetap memuat Bengkalis/Siak/Indragiri Hilir/Meranti; isi `favorit` identik sebelum–sesudah (`3,4,11,12`) — `screenshots/p11-07-favorit-persisten.png` |
 | 4 | Tap hati lagi di Detail Bengkalis | Hilang dari Favorit tanpa restart | ✓ Lulus (`P11-W02`, `p11_screenshots_test`) | **`PENDING`** |
 | 5 | Tap hati berkali-kali dengan cepat | Tidak ada data dobel, tidak error | ✓ Lulus (`P11-U02`, `P11-W03` — `_sedangDiproses` guard + `Set<int>`) | **`PENDING`** *(wajib uji langsung di SQLite Android)* |
-| 6 | Tap `"Baca di Wikipedia"` di Detail Siak | Browser membuka halaman `https://id.wikipedia.org/wiki/Kabupaten_Siak` | Verifikasi URI, `LaunchMode.externalApplication`, & `SnackBar` gagal (`P11-W04` — mock launcher) | **`PENDING`** *(wajib verifikasi browser Android nyata + screenshot)* |
-| 7 | Tap `"Telepon"` | Aplikasi telepon terbuka, nomor `081234567890` terisi, belum menelepon | Verifikasi URI `tel:081234567890`, `LaunchMode.externalApplication`, & `SnackBar` gagal (`P11-W05` — mock launcher) | **`PENDING`** *(wajib verifikasi dialer Android nyata)* |
+| 6 | Tap `"Baca di Wikipedia"` di Detail Siak | Browser membuka halaman `https://id.wikipedia.org/wiki/Kabupaten_Siak` | Verifikasi URI, `LaunchMode.externalApplication`, & `SnackBar` gagal (`P11-W04` — mock launcher) | **`PASS`** (13 Des 2026, emulator) — Chrome Android (`com.android.chrome/ChromeTabbedActivity`) membuka `id.wikipedia.org/wiki/Kabupaten_Siak`, halaman **Kabupaten Siak** tampil — `screenshots/p11-05-wikipedia-chrome.png` |
+| 7 | Tap `"Telepon"` | Aplikasi telepon terbuka, nomor `081234567890` terisi, belum menelepon | Verifikasi URI `tel:081234567890`, `LaunchMode.externalApplication`, & `SnackBar` gagal (`P11-W05` — mock launcher) | **`PASS`** (13 Des 2026, emulator) — Google Dialer (`com.google.android.dialer/MainActivity`) terbuka dengan nomor `081234567890` terisi, panggilan belum dimulai, dan aplikasi tidak meminta permission `CALL_PHONE` — `screenshots/p11-06-dialer.png` |
 | 8 | Keluar, lalu login lagi | Favorit masih ada | ✓ Lulus (`P11-W06` — `pushAndRemoveUntil` + login ulang) | **`PENDING`** |
 
 ---
@@ -90,18 +92,25 @@ Seluruh package diverifikasi langsung dari `https://pub.dev/packages/<nama>` pad
 
 ## 6. Bukti Screenshot P11 & Status Kelengkapan
 
-### Screenshot yang Sudah Terekam & Diverifikasi Visual (`412×917 @ 2×`)
+### Bukti Widget Test / Mock (`412×917 @ 2×`, 9 Desember 2026 — Bukan Perangkat)
 1. [`p11-01-detail-bengkalis-favorit.png`](./screenshots/p11-01-detail-bengkalis-favorit.png) — Detail Kabupaten Bengkalis dengan ikon hati merah penuh, tombol **Baca di Wikipedia**, dan tombol **Telepon** (tanpa fitur cuaca P12).
 2. [`p11-02-tab-favorit-terisi.png`](./screenshots/p11-02-tab-favorit-terisi.png) — Tab Favorit menampilkan 3 wilayah (Bengkalis, Siak, Kampar) menggunakan `KabKotaCard` reusable.
 3. [`p11-03-tab-favorit-kosong.png`](./screenshots/p11-03-tab-favorit-kosong.png) — Tab Favorit kembali ke empty state `"Belum ada favorit"` setelah seluruh favorit dihapus.
 4. [`p11-04-detail-siak-native.png`](./screenshots/p11-04-detail-siak-native.png) — Detail Kabupaten Siak dengan tombol **Baca di Wikipedia** dan **Telepon**.
 
-### Bukti Manual Android yang Masih `PENDING`
-- [ ] **Kasus 3 (Manual Android):** Verifikasi persistensi file SQLite `jelajah_riau.db` setelah aplikasi ditutup penuh lewat *Recent Apps* (swipe) / `adb shell am force-stop id.ac.jelajahriau.jelajah_riau` lalu dibuka ulang.
-- [ ] **Kasus 6 (Manual Android + Screenshot):** Verifikasi browser Android nyata membuka `https://id.wikipedia.org/wiki/Kabupaten_Siak` dari Detail Siak, beserta tangkapan layar browser terbuka.
-- [ ] **Kasus 7 (Manual Android):** Verifikasi dialer Android nyata terbuka dengan nomor `081234567890` terisi dan belum melakukan panggilan langsung.
+### Screenshot Live Android (13 Desember 2026, Emulator `jelajah_riau_pixel`, 1080×2400)
 
-### Langkah Uji Manual Begitu Perangkat / Emulator Android Tersedia
-1. Pasang Android SDK & AVD (atau sambungkan perangkat Android dengan USB Debugging aktif), lalu pastikan `flutter devices` mendeteksi target Android.
-2. Jalankan build penuh (bukan *hot reload*): `flutter run -d <android_device_id>`.
-3. Eksekusi Kasus 1–8 sesuai tabel Langkah 6 di atas, ambil screenshot halaman Wikipedia yang terbuka di browser Android, lalu perbarui status **`PENDING`** pada dokumen ini.
+1. [`p11-05-wikipedia-chrome.png`](./screenshots/p11-05-wikipedia-chrome.png) — Chrome Android membuka halaman **Kabupaten Siak** (`id.wikipedia.org/wiki/Kabupaten_Siak`).
+2. [`p11-06-dialer.png`](./screenshots/p11-06-dialer.png) — Google Dialer terbuka dengan nomor `081234567890` terisi; panggilan belum dimulai.
+3. [`p11-07-favorit-persisten.png`](./screenshots/p11-07-favorit-persisten.png) — tab Favorit **setelah** `am force-stop`, cold start, dan login ulang; Bengkalis, Siak, Indragiri Hilir, dan Kepulauan Meranti tetap tersimpan.
+
+Bukti tambahan (tidak disalin ke repositori): salinan database `favorit` sebelum/sesudah force-stop identik (`3,4,11,12`) dan tersimpan di `demo-output/live-p11/` (di-*ignore* Git). Nomor telepon pada screenshot adalah nomor contoh latihan, bukan data pribadi.
+
+### Status Uji Manual Android yang Tersisa
+- **Kasus 3, 6, 7:** **`PASS`** (13 Des 2026) — bukti live di atas.
+- **Kasus 1, 2, 4, 5, 8:** tetap **`PENDING`**; belum diuji sistematis pada perangkat dan tidak diubah statusnya.
+
+### Langkah Uji Manual untuk Kasus yang Tersisa
+1. Pastikan emulator/perangkat terdeteksi: `flutter devices` (emulator `jelajah_riau_pixel` sudah tersedia sejak 12 Desember 2026).
+2. Pasang build penuh (bukan *hot reload*): `flutter run -d <android_device_id>` atau `adb install -r build/app/outputs/flutter-apk/app-debug.apk`.
+3. Jalankan Kasus 1, 2, 4, 5, dan 8 sesuai tabel Langkah 6, ambil screenshot aktual, lalu perbarui statusnya **hanya setelah benar-benar diverifikasi**.
