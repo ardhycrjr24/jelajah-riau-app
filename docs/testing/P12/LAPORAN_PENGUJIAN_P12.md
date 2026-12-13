@@ -1,9 +1,10 @@
 # Laporan Pengujian — Pertemuan 12 (P12): REST API + Review & Penilaian
 
 - **Proyek:** Jelajah Riau (`jelajah_riau`)
-- **Lingkungan Pengujian:** macOS Apple Silicon · Flutter `3.47.2` (stable) · Dart `3.13.2` · `flutter_test` (Dart VM)
-- **Status Perangkat/Emulator Android & OpenWeather Live:** Belum tersedia Android SDK/AVD (`flutter doctor`: `[✗] Android toolchain`) dan belum dijalankan menggunakan `env.json` API key live
-- **Tanggal Pengujian:** 2026-12-09
+- **Lingkungan Pengujian Otomatis:** macOS Apple Silicon · Flutter `3.47.2` (stable) · Dart `3.13.2` · `flutter_test` (Dart VM)
+- **Lingkungan Pengujian Live:** Emulator Android `jelajah_riau_pixel` (`emulator-5554`) · Android 16 / API 36 · 1080×2400 px @ 420 dpi · APK debug dengan `--dart-define-from-file=env.json`
+- **Status Perangkat/Emulator Android & OpenWeather Live:** **Tersedia dan diuji live** sejak 13 Desember 2026 (respons HTTP 200). Emulator sudah tersedia sejak 12 Desember 2026; keterangan lama pada laporan ini ("Android SDK/AVD belum tersedia") tidak lagi berlaku.
+- **Tanggal Pengujian:** 2026-12-09 (otomatis Dart VM) · pembaruan live **2026-12-13**
 - **Acuan:** [`BRIEF.md`](../../../BRIEF.md), `Jobsheet P12 REST API dan Penilaian.docx`, `P12 REST API dan Penilaian.pptx`, [`RENCANA_IMPLEMENTASI_P12.md`](./RENCANA_IMPLEMENTASI_P12.md)
 
 ---
@@ -28,10 +29,15 @@
 | `test/p12_screenshots_test.dart` | Verifikasi tampilan & perekaman 4 screenshot P12 (`MockClient`) | 1 | Lulus (1/1) |
 | **Total** | **Seluruh suite otomatis P8–P12 (Dart VM)** | **75** | **Lulus (75/75)** |
 
+> **Pembaruan 13 Desember 2026:** seluruh suite proyek kini **97 pengujian lulus**
+> (`flutter test`, mencakup tambahan `test/splash_v21_test.dart`,
+> `test/login_v21_test.dart`, dan `test/concept_b_atlas_test.dart`). Rincian P12
+> tetap 14 pengujian pada tabel di atas.
+
 > **Penegasan Batasan Pengujian (Pelaporan Jujur):**
 > 1. Pengujian otomatis P12 di Dart VM menggunakan `MockClient` bawaan `package:http/testing.dart` dan `FakeFavoritStorage`, **bukan** pemanggilan OpenWeather API live maupun perangkat/emulator Android nyata.
-> 2. Lulusnya 75/75 pengujian otomatis di Dart VM **tidak dilaporkan sebagai bukti bahwa OpenWeather API live atau pengujian manual Android telah berhasil dilakukan**.
-> 3. **Kasus 1–6 P12** pada perangkat Android dengan OpenWeather API live berstatus **`PENDING`**, dan **3 kasus manual native P11 (Kasus 3, 6, 7)** tetap berstatus **`PENDING`** sesuai [`LAPORAN_PENGUJIAN_P11.md`](../P11/LAPORAN_PENGUJIAN_P11.md).
+> 2. Lulusnya pengujian otomatis Dart VM **bukan** bukti API live. Bukti live dicatat terpisah pada §3 dan §6 berdasarkan pengujian 13 Desember 2026 di emulator.
+> 3. **Kasus 1–5 P12** kini **`PASS`** pada pengujian live Android (lihat §3). **Kasus 6 tetap `BLOCKED`** untuk pembuktian jumlah request HTTP live (tidak ada instrumentasi penghitung request), dan **3 kasus manual native P11 (Kasus 3, 6, 7)** tetap **`PENDING`** sesuai [`LAPORAN_PENGUJIAN_P11.md`](../P11/LAPORAN_PENGUJIAN_P11.md).
 
 ---
 
@@ -49,13 +55,13 @@ Diverifikasi langsung dari `https://pub.dev/api/packages/http` pada tanggal **20
 
 | No | Yang Dicoba (Jobsheet P12) | Hasil yang Diharapkan | Status Otomatis Dart VM (`flutter test` — `MockClient`) | Status Manual Android & OpenWeather Live |
 | :-: | :--- | :--- | :---: | :---: |
-| 1 | Buka Detail Pekanbaru | Loading sebentar, lalu cuaca tampil | ✓ Lulus (`P12-U03`, `P12-W01` — `lat=0.5071&lon=101.4478`, loading → sukses) | **`PENDING`** *(menunggu Android + `env.json` live)* |
-| 2 | Buka Detail Kepulauan Meranti | Cuaca tampil (diambil dari koordinat) | ✓ Lulus (`P12-U03`, `P12-W02` — `lat=1.01&lon=102.71`) | **`PENDING`** *(menunggu Android + `env.json` live)* |
-| 3 | Nyalakan mode pesawat, buka Detail | Pesan error dan tombol `Coba lagi` | ✓ Lulus (`P12-U08`, `P12-W03` — simulasi `SocketException`/`ClientException`) | **`PENDING`** *(wajib uji mode pesawat nyata di Android)* |
-| 4 | Matikan mode pesawat, tap `Coba lagi` | Cuaca tampil | ✓ Lulus (`P12-W03` — `setState` mengganti `Future`, cuaca tampil, `MockClient` tidak tertutup) | **`PENDING`** *(wajib uji pulih jaringan nyata di Android)* |
-| 5 | Jalankan tanpa `--dart-define-from-file` | Pesan `"API key belum diatur"`, tidak crash | ✓ Lulus (`P12-U04`, `P12-W04` — 0 request jaringan, pesan ramah, tidak crash) | **`PENDING`** *(wajib uji `flutter run` tanpa flag di Android)* |
-| 6 | Di Detail, tap ikon hati beberapa kali | Cuaca tidak dimuat ulang | ✓ Lulus (`P12-W05` — tap hati 3×, jumlah request HTTP tetap `1`) | **`PENDING`** *(verifikasi visual langsung di Android)* |
-| 7 | Jalankan `git status` | `env.json` tidak muncul | ✓ Terverifikasi lokal via `.gitignore` baris 33 & `git check-ignore -v env.json` (`env.json` diabaikan Git dan tidak dibuat palsu) | Terverifikasi lokal (ulang `git status` setelah membuat `env.json` lokal) |
+| 1 | Buka Detail Pekanbaru | Loading sebentar, lalu cuaca tampil | ✓ Lulus (`P12-U03`, `P12-W01` — `lat=0.5071&lon=101.4478`, loading → sukses) | **`PASS`** (13 Des 2026, emulator) — `24°C`, `100%`, `2.6 m/s`; identik dengan respons OpenWeather live `lat=0.5071&lon=101.4478` (`demo-output/live-weather/11-detail-pekanbaru-live.png`) |
+| 2 | Buka Detail Kepulauan Meranti | Cuaca tampil (diambil dari koordinat) | ✓ Lulus (`P12-U03`, `P12-W02` — `lat=1.01&lon=102.71`) | **`PASS`** (13 Des 2026, emulator) — `25°C`, `94%`, `0.7 m/s`; identik dengan API untuk `lat=1.01&lon=102.71` (`demo-output/live-weather/12-detail-meranti-live.png`) |
+| 3 | Nyalakan mode pesawat, buka Detail | Pesan error dan tombol `Coba lagi` | ✓ Lulus (`P12-U08`, `P12-W03` — simulasi `SocketException`/`ClientException`) | **`PASS`** (13 Des 2026, emulator) — airplane mode aktif, muncul `Tidak dapat terhubung ke server cuaca. Periksa koneksi internet Anda.` + tombol `Coba lagi` (`demo-output/live-weather/08-offline-error.png`) |
+| 4 | Matikan mode pesawat, tap `Coba lagi` | Cuaca tampil | ✓ Lulus (`P12-W03` — `setState` mengganti `Future`, cuaca tampil, `MockClient` tidak tertutup) | **`PASS`** (13 Des 2026, emulator) — jaringan pulih, tap `Coba lagi` → `25°C`, `95%`, `0.6 m/s` (Siak), identik dengan API (`demo-output/live-weather/09-retry-success.png`) |
+| 5 | Jalankan tanpa `--dart-define-from-file` | Pesan `"API key belum diatur"`, tidak crash | ✓ Lulus (`P12-U04`, `P12-W04` — 0 request jaringan, pesan ramah, tidak crash) | **`PASS`** (13 Des 2026, emulator) — APK debug tanpa dart-define: `API key belum diatur` + `Coba lagi`, proses tetap hidup, tanpa `FATAL EXCEPTION` (`demo-output/live-weather/10-no-key.png`) |
+| 6 | Di Detail, tap ikon hati beberapa kali | Cuaca tidak dimuat ulang | ✓ Lulus (`P12-W05` — tap hati 3×, jumlah request HTTP tetap `1`) | **`BLOCKED`** — 3× tap hati tidak memunculkan state loading/error dan nilai cuaca tetap (`demo-output/live-weather/13-heart-3x.png`), tetapi jumlah request HTTP live tidak dapat dihitung tanpa instrumentasi/log jaringan |
+| 7 | Jalankan `git status` | `env.json` tidak muncul | ✓ Terverifikasi lokal via `.gitignore` baris 33 & `git check-ignore -v env.json` (`env.json` diabaikan Git dan tidak dibuat palsu) | **`PASS`** — `git status --short` bersih; `env.json` tetap ter-*ignore* dan tidak ikut staged/commit |
 
 ---
 
@@ -97,9 +103,44 @@ Diverifikasi langsung dari `https://pub.dev/api/packages/http` pada tanggal **20
 3. [`p12-03-detail-meranti-cuaca-error.png`](./screenshots/p12-03-detail-meranti-cuaca-error.png) — Detail Kepulauan Meranti dengan `CuacaCard` error koneksi + tombol `Coba lagi`.
 4. [`p12-04-detail-tanpa-apikey.png`](./screenshots/p12-04-detail-tanpa-apikey.png) — Detail Pekanbaru tanpa API key menampilkan `"API key belum diatur"` + tombol `Coba lagi`.
 
-### Status Pengujian Manual Android yang Tetap `PENDING`
-- **P12 Kasus 1–6 (Android + OpenWeather Live):** **`PENDING`** (menunggu `env.json` lokal pengguna & emulator/HP Android).
-- **P11 Kasus 3, 6, 7 (Manual Native Android):** Tetap **`PENDING`** (persistensi SQLite pasca force-stop, browser Wikipedia nyata + screenshot, dialer nyata).
+### Status Pengujian Live Android (13 Desember 2026)
+
+**Lingkungan:** emulator `jelajah_riau_pixel` (`emulator-5554`), Android 16/API 36,
+1080×2400 @ 420 dpi; APK debug dibangun dengan `--dart-define-from-file=env.json`
+lalu dipasang via `adb install -r`.
+
+| Kasus | Status | Bukti aktual |
+| :---: | :---: | :--- |
+| 1 | **`PASS`** | Pekanbaru `24°C · 100% · 2.6 m/s` = API |
+| 2 | **`PASS`** | Kepulauan Meranti `25°C · 94% · 0.7 m/s` = API |
+| 3 | **`PASS`** | Airplane mode → pesan koneksi + `Coba lagi` |
+| 4 | **`PASS`** | Online kembali → `Coba lagi` → Siak `25°C · 95% · 0.6 m/s` = API |
+| 5 | **`PASS`** | Build tanpa key → `API key belum diatur`, tanpa crash |
+| 6 | **`BLOCKED`** | Visual stabil setelah 3× tap hati; jumlah request live tidak terukur |
+| 7 | **`PASS`** | `env.json` ter-*ignore*, `git status` bersih |
+
+Perubahan kota (Siak → Bengkalis) ikut diuji: `25°C · 95% · 0.6 m/s` →
+`27°C · 87% · 1.7 m/s`, masing-masing identik dengan API untuk koordinat kota
+tersebut (`0.8000,102.0500` dan `1.4700,102.1000`).
+
+Keseluruhan pengujian: **tanpa `FATAL EXCEPTION`, tanpa `E/flutter`, tanpa
+overflow**; API key tidak muncul di logcat (0 kemunculan) maupun screenshot.
+
+Bukti live (folder lokal `demo-output/live-weather/`, di-*ignore* Git):
+1. `06-detail-siak-live.png` — Siak sukses (`25°C`).
+2. `07-detail-bengkalis-live.png` — Bengkalis sukses (`27°C`).
+3. `08-offline-error.png` — error mode pesawat + `Coba lagi`.
+4. `09-retry-success.png` — sukses setelah `Coba lagi`.
+5. `10-no-key.png` — tanpa API key.
+6. `11-detail-pekanbaru-live.png` — Pekanbaru sukses.
+7. `12-detail-meranti-live.png` — Kepulauan Meranti sukses.
+8. `13-heart-3x.png` — setelah 3× tap hati, cuaca tetap tampil.
+
+### Status yang Masih Tertunda
+- **P12 Kasus 6 (bukti jumlah request live):** **`BLOCKED`** — perlu instrumentasi
+  penghitung request/log jaringan; pengujian `MockClient` (`P12-W05`) tetap lulus.
+- **P11 Kasus 3, 6, 7 (Manual Native Android):** Tetap **`PENDING`** (persistensi
+  SQLite pasca force-stop, browser Wikipedia nyata + screenshot, dialer nyata).
 
 ### Instruksi Membuat `env.json` Lokal & Menjalankan di Android
 1. Salin `env.example.json` menjadi `env.json` di root proyek (`cp env.example.json env.json`).
@@ -109,4 +150,14 @@ Diverifikasi langsung dari `https://pub.dev/api/packages/http` pada tanggal **20
    ```bash
    flutter run --dart-define-from-file=env.json
    ```
-5. Uji Kasus 1–6 P12 (serta Kasus 3, 6, 7 P11) lalu perbarui status **`PENDING`** setelah benar-benar diverifikasi.
+   atau bangun APK debug:
+   ```bash
+   flutter build apk --debug --dart-define-from-file=env.json
+   adb install -r build/app/outputs/flutter-apk/app-debug.apk
+   ```
+5. Untuk menguji Kasus 5, bangun APK **tanpa** flag dart-define
+   (`flutter build apk --debug`), pasang, lalu buka Detail.
+6. Catatan keamanan: nilai dart-define bersifat *compile-time* dan tertanam pada
+   APK; memadai untuk latihan, bukan produksi. `env.json` tetap tidak dilacak Git.
+7. Status terbaru: Kasus 1–5 **`PASS`**, Kasus 6 **`BLOCKED`** (lihat §3 dan §6);
+   Kasus 3, 6, 7 P11 tetap **`PENDING`**.
