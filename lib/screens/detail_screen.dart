@@ -4,21 +4,29 @@
 // Mempertahankan penuh kontrak P8, Favorit SQLite/Provider & Native URL Launcher (P11),
 // serta CuacaCard OpenWeather (P12).
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../data/kab_kota_koridor.dart';
 import '../data/kab_kota_photos.dart';
+import '../data/kecamatan_data.dart';
 import '../data/kontak.dart';
 import '../models/kab_kota.dart';
 import '../providers/favorit_provider.dart';
 import '../services/cuaca_service.dart';
 import '../theme/app_theme.dart';
+import '../utils/responsive_layout.dart';
 import '../widgets/atlas_buttons.dart';
 import '../widgets/cuaca_card.dart';
+import '../widgets/detail/desktop_detail_layout.dart';
+import '../widgets/detail/kecamatan_wilayah_section.dart';
+import '../widgets/lokasi_peta_card.dart';
 import '../widgets/pucuk_rebung_divider.dart';
+import 'kecamatan_explorer_screen.dart';
 
 /// Fungsi opsional peluncur URL untuk kebutuhan pengujian di Dart VM.
 /// Pada aplikasi nyata, `DetailScreen` langsung memanggil `launchUrl` dari `url_launcher`.
@@ -37,12 +45,16 @@ class DetailScreen extends StatelessWidget {
   final KabKota kabKota;
   final DetailUrlLauncher? urlLauncher;
   final CuacaService? cuacaService;
+  final TileProvider? mapTileProvider;
+  final MapController? mapController;
 
   const DetailScreen({
     super.key,
     required this.kabKota,
     this.urlLauncher,
     this.cuacaService,
+    this.mapTileProvider,
+    this.mapController,
   });
 
   /// Menyusun URI halaman Wikipedia Bahasa Indonesia berdasarkan `namaLengkap`.
@@ -54,6 +66,11 @@ class DetailScreen extends StatelessWidget {
   /// Menyusun URI dialer telepon menggunakan konstanta [nomorContoh].
   static Uri buildTeleponUri() {
     return Uri(scheme: 'tel', path: nomorContoh);
+  }
+
+  /// Menyusun URI Google Maps menggunakan koordinat resmi [KabKota].
+  static Uri buildGoogleMapsUri(KabKota kabKota) {
+    return LokasiPetaCard.buildGoogleMapsUri(kabKota);
   }
 
   Future<void> _luncurkanEksternal(
@@ -73,11 +90,23 @@ class DetailScreen extends StatelessWidget {
 
     if (!context.mounted) return;
     if (!berhasil) {
+      if (kIsWeb && uri.scheme == 'tel' && urlLauncher == null) {
+        await Clipboard.setData(const ClipboardData(text: nomorContoh));
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Nomor $nomorContoh disalin ke clipboard (contoh latihan)',
+              ),
+            ),
+          );
+        return;
+      }
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(content: Text(pesanGagal)),
-        );
+        ..showSnackBar(SnackBar(content: Text(pesanGagal)));
     }
   }
 
@@ -86,6 +115,8 @@ class DetailScreen extends StatelessWidget {
     return _DetailAtlasBody(
       kabKota: kabKota,
       cuacaService: cuacaService,
+      mapTileProvider: mapTileProvider,
+      mapController: mapController,
       onLaunchWikipedia: () => _luncurkanEksternal(
         context,
         uri: buildWikipediaUri(kabKota),
@@ -96,6 +127,16 @@ class DetailScreen extends StatelessWidget {
         uri: buildTeleponUri(),
         pesanGagal: 'Tidak bisa membuka aplikasi telepon',
       ),
+      onLaunchGoogleMaps: () => _luncurkanEksternal(
+        context,
+        uri: buildGoogleMapsUri(kabKota),
+        pesanGagal: 'Tidak bisa membuka Google Maps',
+      ),
+      onLaunchOsmAttribution: () => _luncurkanEksternal(
+        context,
+        uri: LokasiPetaCard.osmCopyrightUri,
+        pesanGagal: 'Tidak bisa membuka halaman atribusi OpenStreetMap',
+      ),
     );
   }
 }
@@ -103,14 +144,22 @@ class DetailScreen extends StatelessWidget {
 class _DetailAtlasBody extends StatefulWidget {
   final KabKota kabKota;
   final CuacaService? cuacaService;
+  final TileProvider? mapTileProvider;
+  final MapController? mapController;
   final VoidCallback onLaunchWikipedia;
   final VoidCallback onLaunchTelepon;
+  final VoidCallback onLaunchGoogleMaps;
+  final VoidCallback onLaunchOsmAttribution;
 
   const _DetailAtlasBody({
     required this.kabKota,
     required this.cuacaService,
+    required this.mapTileProvider,
+    required this.mapController,
     required this.onLaunchWikipedia,
     required this.onLaunchTelepon,
+    required this.onLaunchGoogleMaps,
+    required this.onLaunchOsmAttribution,
   });
 
   @override
@@ -152,11 +201,273 @@ class _DetailAtlasBodyState extends State<_DetailAtlasBody> {
     final nomorLembar = kabKota.id.toString().padLeft(2, '0');
     final koordinat =
         '${kabKota.lat.toStringAsFixed(4)}, ${kabKota.lon.toStringAsFixed(4)}';
+    final viewportClass = ResponsiveLayout.of(context);
+    void bukaKecamatanWilayah() {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => KecamatanExplorerScreen(
+            initialKabKotaId: kabKota.id,
+            tileProvider: widget.mapTileProvider,
+          ),
+        ),
+      );
+    }
+
+    if (viewportClass == ViewportClass.desktop) {
+      return DesktopDetailLayout(
+        kabKota: kabKota,
+        scrollController: _scrollController,
+        cuacaService: widget.cuacaService,
+        mapTileProvider: widget.mapTileProvider,
+        mapController: widget.mapController,
+        onBack: () => Navigator.of(context).maybePop(),
+        onLaunchWikipedia: widget.onLaunchWikipedia,
+        onLaunchTelepon: widget.onLaunchTelepon,
+        onLaunchGoogleMaps: widget.onLaunchGoogleMaps,
+        onLaunchOsmAttribution: widget.onLaunchOsmAttribution,
+        onOpenKecamatanExplorer: bukaKecamatanWilayah,
+        onOpenRelatedRegion: (related) {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute<void>(
+              builder: (_) => DetailScreen(
+                kabKota: related,
+                cuacaService: widget.cuacaService,
+                mapTileProvider: widget.mapTileProvider,
+              ),
+            ),
+          );
+        },
+      );
+    }
+
+    if (viewportClass == ViewportClass.tablet) {
+      return TabletDetailLayout(
+        kabKota: kabKota,
+        scrollController: _scrollController,
+        cuacaService: widget.cuacaService,
+        mapTileProvider: widget.mapTileProvider,
+        mapController: widget.mapController,
+        onBack: () => Navigator.of(context).maybePop(),
+        onLaunchWikipedia: widget.onLaunchWikipedia,
+        onLaunchTelepon: widget.onLaunchTelepon,
+        onLaunchGoogleMaps: widget.onLaunchGoogleMaps,
+        onLaunchOsmAttribution: widget.onLaunchOsmAttribution,
+        onOpenKecamatanExplorer: bukaKecamatanWilayah,
+      );
+    }
+
     final viewportHeight = MediaQuery.sizeOf(context).height;
     final isCompactViewport = viewportHeight < 700;
     final archHeight = isCompactViewport ? 172.0 : 254.0;
     final topInset = MediaQuery.paddingOf(context).top;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
+
+    final photoAndHeaderColumn = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: _JendelaIstanaPhotoFrame(
+            photoMeta: photoMeta,
+            height: archHeight,
+          ),
+        ),
+        if (photoMeta != null) ...[
+          SizedBox(height: isCompactViewport ? 10 : 14),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Column(
+              key: const Key('detail_photo_caption'),
+              children: [
+                Text(
+                  photoMeta.namaDestinasi,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontFamily: AppTheme.uiFontFamily,
+                    fontFamilyFallback: ['Roboto'],
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    height: 1.32,
+                    color: ConceptBColors.cokelatArang,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  photoMeta.atribusiRingkas,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontFamily: AppTheme.uiFontFamily,
+                    fontFamilyFallback: ['Roboto'],
+                    fontSize: 11.5,
+                    height: 1.35,
+                    color: ConceptBColors.mutedBrownInkAA,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+        SizedBox(height: isCompactViewport ? 14 : 20),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Column(
+            children: [
+              Text(
+                'KORIDOR ${koridor.kodeRomawi} · ${koridor.judul.toUpperCase()}',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontFamily: AppTheme.uiFontFamily,
+                  fontFamilyFallback: ['Roboto'],
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1.2,
+                  color: ConceptBColors.maroonMelayu,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                kabKota.namaLengkap,
+                textAlign: TextAlign.center,
+                style: AppTheme.editorialTitle(
+                  fontSize: 30,
+                  height: 1.14,
+                  letterSpacing: -0.3,
+                  color: ConceptBColors.cokelatArang,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  _MetadataStamp(
+                    backgroundColor: ConceptBColors.hijauTint,
+                    borderColor: const Color(0xFFCFE0D9),
+                    label: 'Ibu Kota',
+                    labelColor: ConceptBColors.hijauNavInactive,
+                    value: kabKota.ibukota,
+                    valueColor: ConceptBColors.hijauTua,
+                  ),
+                  _MetadataStamp(
+                    backgroundColor: ConceptBColors.warmSand,
+                    borderColor: ConceptBColors.hairlineRule,
+                    label: 'Koordinat',
+                    labelColor: ConceptBColors.mutedBrownInkAA,
+                    value: koordinat,
+                    valueColor: ConceptBColors.cokelatArang,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        SizedBox(height: isCompactViewport ? 18 : 24),
+        CuacaCard(
+          lat: kabKota.lat,
+          lon: kabKota.lon,
+          namaLokasi: kabKota.namaLengkap,
+          cuacaService: widget.cuacaService,
+        ),
+      ],
+    );
+
+    final mapMonographActionsColumn = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: LokasiPetaCard(
+            kabKota: kabKota,
+            tileProvider: widget.mapTileProvider,
+            mapController: widget.mapController,
+            onOpenGoogleMaps: widget.onLaunchGoogleMaps,
+            onOpenOsmAttribution: widget.onLaunchOsmAttribution,
+          ),
+        ),
+        SizedBox(height: isCompactViewport ? 18 : 24),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: _MonographSheet(deskripsi: kabKota.deskripsi),
+        ),
+        SizedBox(height: isCompactViewport ? 18 : 24),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: KecamatanWilayahSection(
+            kabKota: kabKota,
+            tileProvider: widget.mapTileProvider,
+          ),
+        ),
+        SizedBox(height: isCompactViewport ? 18 : 24),
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+            20,
+            0,
+            20,
+            bottomInset + (isCompactViewport ? 22 : 28),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                'RUJUKAN & KONTAK CONTOH LATIHAN · $nomorContoh',
+                style: TextStyle(
+                  fontFamily: AppTheme.uiFontFamily,
+                  fontFamilyFallback: ['Roboto'],
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.9,
+                  color: ConceptBColors.mutedBrownInkAA,
+                ),
+              ),
+              const SizedBox(height: 12),
+              _DetailActionRow(
+                onLaunchWikipedia: widget.onLaunchWikipedia,
+                onLaunchTelepon: widget.onLaunchTelepon,
+              ),
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                key: const Key('detail_kecamatan_explorer_btn'),
+                onPressed: bukaKecamatanWilayah,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: ConceptBColors.hijauTua,
+                  backgroundColor: ConceptBColors.warmWhite,
+                  side: const BorderSide(color: ConceptBColors.hairlineRule),
+                  minimumSize: const Size(double.infinity, 44),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+                icon: const Icon(Icons.map_outlined, size: 17),
+                label: Text(
+                  'Jelajahi ${kecamatanUntukKabKota(kabKota.id).length} Kecamatan di ${kabKota.nama}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: AppTheme.uiFontFamily,
+                    fontFamilyFallback: ['Roboto'],
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'Wikipedia membuka browser · Nomor $nomorContoh hanya contoh latihan, bukan layanan resmi.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: AppTheme.uiFontFamily,
+                  fontFamilyFallback: ['Roboto'],
+                  fontSize: 11,
+                  height: 1.45,
+                  color: ConceptBColors.mutedBrownInkAA,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
@@ -173,264 +484,105 @@ class _DetailAtlasBodyState extends State<_DetailAtlasBody> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Ruang aman untuk bilah atas monograf (48dp + padding 16dp + jeda ke bingkai foto)
                   SizedBox(height: topInset + (isCompactViewport ? 72 : 82)),
-
-                  // 1. Bingkai Foto Lengkung Jendela Istana + Atribusi 2 Baris
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: _JendelaIstanaPhotoFrame(
-                      photoMeta: photoMeta,
-                      height: archHeight,
-                    ),
-                  ),
-
-                  if (photoMeta != null) ...[
-                    SizedBox(height: isCompactViewport ? 10 : 14),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 24),
-                      child: Column(
-                        key: const Key('detail_photo_caption'),
-                        children: [
-                          Text(
-                            photoMeta.namaDestinasi,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontFamily: AppTheme.uiFontFamily,
-                              fontFamilyFallback: ['Roboto'],
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w700,
-                              height: 1.32,
-                              color: ConceptBColors.cokelatArang,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            photoMeta.atribusiRingkas,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontFamily: AppTheme.uiFontFamily,
-                              fontFamilyFallback: ['Roboto'],
-                              fontSize: 11.5,
-                              height: 1.35,
-                              color: ConceptBColors.mutedBrownInkAA,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                  SizedBox(height: isCompactViewport ? 14 : 20),
-
-                  // 2. Identitas Koridor, Judul Editorial, dan Stempel Ibu Kota + Koordinat
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Column(
-                      children: [
-                        Text(
-                          'KORIDOR ${koridor.kodeRomawi} · ${koridor.judul.toUpperCase()}',
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontFamily: AppTheme.uiFontFamily,
-                            fontFamilyFallback: ['Roboto'],
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1.2,
-                            color: ConceptBColors.maroonMelayu,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          kabKota.namaLengkap,
-                          textAlign: TextAlign.center,
-                          style: AppTheme.editorialTitle(
-                            fontSize: 30,
-                            height: 1.14,
-                            letterSpacing: -0.3,
-                            color: ConceptBColors.cokelatArang,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Wrap(
-                          alignment: WrapAlignment.center,
-                          spacing: 10,
-                          runSpacing: 10,
-                          children: [
-                            _MetadataStamp(
-                              backgroundColor: ConceptBColors.hijauTint,
-                              borderColor: const Color(0xFFCFE0D9),
-                              label: 'Ibu Kota',
-                              labelColor: ConceptBColors.hijauNavInactive,
-                              value: kabKota.ibukota,
-                              valueColor: ConceptBColors.hijauTua,
-                            ),
-                            _MetadataStamp(
-                              backgroundColor: ConceptBColors.warmSand,
-                              borderColor: ConceptBColors.hairlineRule,
-                              label: 'Koordinat',
-                              labelColor: ConceptBColors.mutedBrownInkAA,
-                              value: koordinat,
-                              valueColor: ConceptBColors.cokelatArang,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
+                  photoAndHeaderColumn,
                   SizedBox(height: isCompactViewport ? 18 : 24),
-
-                  // 3. Pita Instrumen Cuaca Kontekstual (P12 — OpenWeather runtime)
-                  CuacaCard(
-                    lat: kabKota.lat,
-                    lon: kabKota.lon,
-                    cuacaService: widget.cuacaService,
-                  ),
-                  SizedBox(height: isCompactViewport ? 18 : 24),
-
-                  // 4. Lembar Monograf Berpunggung Marun (Tentang Wilayah)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: _MonographSheet(
-                      deskripsi: kabKota.deskripsi,
-                    ),
-                  ),
-                  SizedBox(height: isCompactViewport ? 18 : 24),
-
-                  // 5. Rujukan & Kontak Contoh Latihan + Baris Aksi 50%/50% (Halaman 5)
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      20,
-                      0,
-                      20,
-                      bottomInset + (isCompactViewport ? 22 : 28),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const Text(
-                          'RUJUKAN & KONTAK CONTOH LATIHAN · $nomorContoh',
-                          style: TextStyle(
-                            fontFamily: AppTheme.uiFontFamily,
-                            fontFamilyFallback: ['Roboto'],
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.9,
-                            color: ConceptBColors.mutedBrownInkAA,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        _DetailActionRow(
-                          onLaunchWikipedia: widget.onLaunchWikipedia,
-                          onLaunchTelepon: widget.onLaunchTelepon,
-                        ),
-                        const SizedBox(height: 12),
-                        const Text(
-                          'Wikipedia membuka browser · Nomor $nomorContoh hanya contoh latihan, bukan layanan resmi.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontFamily: AppTheme.uiFontFamily,
-                            fontFamilyFallback: ['Roboto'],
-                            fontSize: 11,
-                            height: 1.45,
-                            color: ConceptBColors.mutedBrownInkAA,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  mapMonographActionsColumn,
                 ],
               ),
             ),
 
-          // Bilah Atas Monograf (tetap rapi saat di puncak & beralih sticky saat digulir)
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: Container(
-              decoration: BoxDecoration(
-                color: _isStickyVisible
-                    ? ConceptBColors.warmWhite
-                    : ConceptBColors.ivoryBg.withValues(alpha: 0.96),
-                border: _isStickyVisible
-                    ? const Border(
-                        bottom: BorderSide(color: ConceptBColors.hairlineRule),
-                      )
-                    : null,
-                boxShadow: _isStickyVisible
-                    ? [
-                        BoxShadow(
-                          color: ConceptBColors.cokelatArang.withValues(
-                            alpha: 0.08,
+            // Bilah Atas Monograf (tetap rapi saat di puncak & beralih sticky saat digulir)
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: _isStickyVisible
+                      ? ConceptBColors.warmWhite
+                      : ConceptBColors.ivoryBg.withValues(alpha: 0.96),
+                  border: _isStickyVisible
+                      ? const Border(
+                          bottom: BorderSide(
+                            color: ConceptBColors.hairlineRule,
                           ),
-                          blurRadius: 10,
-                          offset: const Offset(0, 2),
+                        )
+                      : null,
+                  boxShadow: _isStickyVisible
+                      ? [
+                          BoxShadow(
+                            color: ConceptBColors.cokelatArang.withValues(
+                              alpha: 0.08,
+                            ),
+                            blurRadius: 10,
+                            offset: const Offset(0, 2),
+                          ),
+                        ]
+                      : null,
+                ),
+                child: SafeArea(
+                  bottom: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+                    child: Row(
+                      children: [
+                        AtlasIconButton(
+                          tooltip: 'Back',
+                          onPressed: () => Navigator.of(context).maybePop(),
+                          icon: const Icon(
+                            Icons.arrow_back_rounded,
+                            size: 21,
+                            color: ConceptBColors.cokelatArang,
+                          ),
                         ),
-                      ]
-                    : null,
-              ),
-              child: SafeArea(
-                bottom: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-                  child: Row(
-                    children: [
-                      AtlasIconButton(
-                        tooltip: 'Back',
-                        onPressed: () => Navigator.of(context).maybePop(),
-                        icon: const Icon(
-                          Icons.arrow_back_rounded,
-                          size: 21,
-                          color: ConceptBColors.cokelatArang,
-                        ),
-                      ),
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 10),
-                          child: _isStickyVisible
-                              ? Text(
-                                  kabKota.nama,
-                                  textAlign: TextAlign.center,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppTheme.editorialTitle(
-                                    fontSize: 19,
-                                    color: ConceptBColors.cokelatArang,
-                                  ),
-                                )
-                              : Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    const BintangSongketMark(size: 13),
-                                    const SizedBox(width: 6),
-                                    Flexible(
-                                      child: Text(
-                                        'LEMBAR $nomorLembar / 12 · ATLAS RIAU',
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                          fontFamily: AppTheme.uiFontFamily,
-                                          fontFamilyFallback: ['Roboto'],
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w700,
-                                          letterSpacing: 1.0,
-                                          color: ConceptBColors.hijauTua,
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            child: _isStickyVisible
+                                ? Text(
+                                    kabKota.nama,
+                                    textAlign: TextAlign.center,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTheme.editorialTitle(
+                                      fontSize: 19,
+                                      color: ConceptBColors.cokelatArang,
+                                    ),
+                                  )
+                                : Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      const BintangSongketMark(size: 13),
+                                      const SizedBox(width: 6),
+                                      Flexible(
+                                        child: Text(
+                                          'LEMBAR $nomorLembar / 12 · ATLAS RIAU',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            fontFamily: AppTheme.uiFontFamily,
+                                            fontFamilyFallback: ['Roboto'],
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w700,
+                                            letterSpacing: 1.0,
+                                            color: ConceptBColors.hijauTua,
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                  ],
-                                ),
+                                    ],
+                                  ),
+                          ),
                         ),
-                      ),
-                      _DetailFavoritButton(kabKotaId: kabKota.id),
-                    ],
+                        _DetailFavoritButton(kabKotaId: kabKota.id),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
       ),
     );
   }
@@ -455,9 +607,7 @@ class _DetailFavoritButton extends StatelessWidget {
       provider.clearToggleError();
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(content: Text(pesanError)),
-        );
+        ..showSnackBar(SnackBar(content: Text(pesanError)));
     }
   }
 
@@ -539,10 +689,7 @@ class _JendelaIstanaPhotoFrame extends StatelessWidget {
           decoration: BoxDecoration(
             color: ConceptBColors.hijauTua,
             borderRadius: outerRadius,
-            border: Border.all(
-              color: ConceptBColors.emasSongket,
-              width: 1.5,
-            ),
+            border: Border.all(color: ConceptBColors.emasSongket, width: 1.5),
             boxShadow: [
               BoxShadow(
                 color: ConceptBColors.cokelatArang.withValues(alpha: 0.10),
@@ -671,10 +818,7 @@ class _MonographSheet extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(
-                width: 4,
-                color: ConceptBColors.maroonMelayu,
-              ),
+              Container(width: 4, color: ConceptBColors.maroonMelayu),
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
@@ -761,11 +905,7 @@ class _DetailActionRow extends StatelessWidget {
         if (stackVertical) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              wikipediaBtn,
-              const SizedBox(height: 10),
-              teleponBtn,
-            ],
+            children: [wikipediaBtn, const SizedBox(height: 10), teleponBtn],
           );
         }
 

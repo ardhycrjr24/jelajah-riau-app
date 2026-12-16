@@ -75,6 +75,9 @@ app.*.map.json
 /android/.gradle/
 /android/local.properties
 /android/key.properties
+android/key.properties
+android/app/*.jks
+android/app/*.keystore
 **/*.keystore
 **/*.jks
 
@@ -90,8 +93,18 @@ app.*.map.json
 !test/**
 !integration_test/
 !integration_test/**
-!docs/testing/
-!docs/testing/**
+!docs/testing/P08/
+!docs/testing/P08/**
+!docs/testing/P09/
+!docs/testing/P09/**
+!docs/testing/P10/
+!docs/testing/P10/**
+!docs/testing/P11/
+!docs/testing/P11/**
+!docs/testing/P12/
+!docs/testing/P12/**
+!docs/testing/public/
+!docs/testing/public/**
 
 # ==============================================================================
 # 7. Cache OS (tetap diabaikan di semua direktori)
@@ -103,3 +116,8 @@ Thumbs.db
 # 8. Bukti demo lokal (tidak dimasukkan ke Git)
 # ==============================================================================
 /demo-output/
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example

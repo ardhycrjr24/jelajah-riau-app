@@ -3,7 +3,8 @@
     <application
         android:label="jelajah_riau"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false">
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -24,6 +25,16 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <!-- Deep link callback khusus Google OAuth Android (menukar one-time token aman) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data
+                    android:scheme="jelajahriau"
+                    android:host="auth"
+                    android:pathPrefix="/callback"/>
             </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.

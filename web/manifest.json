@@ -1,12 +1,12 @@
 {
-    "name": "jelajah_riau",
-    "short_name": "jelajah_riau",
+    "name": "Jelajah Riau — Atlas Budaya Provinsi Riau",
+    "short_name": "Jelajah Riau",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#F4EBDD",
+    "theme_color": "#174C3C",
+    "description": "Panduan 12 kabupaten dan kota di Provinsi Riau dengan peta interaktif OpenStreetMap, favorit lokal & cloud, serta cuaca aktual.",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

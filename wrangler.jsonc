@@ -1,0 +1,19 @@
+{
+  "$schema": "backend/node_modules/wrangler/config-schema.json",
+  "name": "jelajah-riau-web",
+  "account_id": "84e52b17fe03ee92a3477efd434a5efa",
+  "compatibility_date": "2026-01-01",
+  "observability": {
+    "enabled": true
+  },
+  "routes": [
+    {
+      "pattern": "jelajahriau.web.id",
+      "custom_domain": true
+    }
+  ],
+  "assets": {
+    "directory": "build/web",
+    "not_found_handling": "single-page-application"
+  }
+}

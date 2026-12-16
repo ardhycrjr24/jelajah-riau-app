@@ -12,10 +12,15 @@ import '../data/kab_kota_koridor.dart';
 import '../data/kab_kota_photos.dart';
 import '../models/kab_kota.dart';
 import '../theme/app_theme.dart';
+import '../utils/responsive_layout.dart';
 import '../widgets/atlas_buttons.dart';
+import '../widgets/home/desktop_home_layout.dart';
+import '../widgets/home/tablet_home_layout.dart';
 import '../widgets/kab_kota_card.dart';
+import '../widgets/kecamatan/kecamatan_explorer_banner.dart';
 import '../widgets/pucuk_rebung_divider.dart';
 import 'detail_screen.dart';
+import 'kecamatan_explorer_screen.dart';
 
 /// Layar utama Jelajah (P8) dengan struktur Concept B (*Modern Cultural Atlas*):
 /// 1) Kanopi Hijau Tua `#174C3C` ber-frieze *Pucuk Rebung* emas `#D6A84B`,
@@ -143,6 +148,15 @@ class _DaftarScreenState extends State<DaftarScreen> {
     );
   }
 
+  void _bukaKecamatanExplorer() {
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => const KecamatanExplorerScreen(),
+      ),
+    );
+  }
+
   KabKota _ambilWilayah(int id) {
     return daftarKabKota.firstWhere(
       (item) => item.id == id,
@@ -158,8 +172,74 @@ class _DaftarScreenState extends State<DaftarScreen> {
     final modeSaringAktif = sedangMencari || adaFilterKoridor;
     final tampilkanHero = !_isSearchFocused && !modeSaringAktif;
     final viewportHeight = MediaQuery.sizeOf(context).height;
+    final viewportClass = ResponsiveLayout.of(context);
     final isCompactViewport = viewportHeight < 700;
 
+    if (viewportClass == ViewportClass.desktop) {
+      return Scaffold(
+        backgroundColor: ConceptBColors.ivoryBg,
+        body: DesktopHomeLayout(
+          scrollController: _scrollController,
+          searchController: _searchController,
+          searchFocusNode: _searchFocusNode,
+          kataKunci: _kataKunci,
+          koridorTerpilih: _koridorTerpilih,
+          hasilPencarian: hasil,
+          siak: _ambilWilayah(4),
+          kuansing: _ambilWilayah(9),
+          bengkalis: _ambilWilayah(3),
+          pekanbaru: _ambilWilayah(1),
+          onSearchChanged: (value) {
+            setState(() {
+              _kataKunci = value;
+            });
+          },
+          onClearSearchText: _hapusTeksPencarian,
+          onSelectKoridor: (koridor) {
+            setState(() {
+              _koridorTerpilih = koridor;
+            });
+          },
+          onResetAll: _resetPencarianDanFilter,
+          onOpenDetail: _bukaDetail,
+          onOpenKecamatanExplorer: _bukaKecamatanExplorer,
+        ),
+      );
+    }
+
+    if (viewportClass == ViewportClass.tablet) {
+      return Scaffold(
+        backgroundColor: ConceptBColors.ivoryBg,
+        body: TabletHomeLayout(
+          scrollController: _scrollController,
+          searchController: _searchController,
+          searchFocusNode: _searchFocusNode,
+          kataKunci: _kataKunci,
+          koridorTerpilih: _koridorTerpilih,
+          hasilPencarian: hasil,
+          siak: _ambilWilayah(4),
+          kuansing: _ambilWilayah(9),
+          bengkalis: _ambilWilayah(3),
+          pekanbaru: _ambilWilayah(1),
+          onSearchChanged: (value) {
+            setState(() {
+              _kataKunci = value;
+            });
+          },
+          onClearSearchText: _hapusTeksPencarian,
+          onSelectKoridor: (koridor) {
+            setState(() {
+              _koridorTerpilih = koridor;
+            });
+          },
+          onResetAll: _resetPencarianDanFilter,
+          onOpenDetail: _bukaDetail,
+          onOpenKecamatanExplorer: _bukaKecamatanExplorer,
+        ),
+      );
+    }
+
+    // Mobile (< 600 px): pertahankan persis pengalaman mobile-first Concept B.
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
@@ -395,6 +475,16 @@ class _DaftarScreenState extends State<DaftarScreen> {
             onOpenDetail: _bukaDetail,
           ),
         ),
+
+      // Pintu masuk Kecamatan Explorer (di akhir direktori agar posisi koridor_item_1 mobile tetap utuh)
+      Padding(
+        padding: EdgeInsets.only(bottom: isCompactViewport ? 14 : 20),
+        child: KecamatanExplorerBanner(
+          buttonKey: const Key('open_kecamatan_explorer_btn'),
+          compact: true,
+          onTap: _bukaKecamatanExplorer,
+        ),
+      ),
 
       // Footer 3 baris konsisten
       const _DirectoryEndFooter(),

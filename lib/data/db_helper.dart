@@ -4,25 +4,20 @@
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
-/// Kontrak penyimpanan daftar ID kabupaten/kota favorit.
-///
-/// Implementasi produksi menggunakan SQLite ([DbHelper]), sedangkan pengujian
-/// otomatis di Dart VM dapat menyuntikkan implementasi in-memory palsu.
-abstract class FavoritStorage {
-  Future<Set<int>> semuaId();
-  Future<void> tambah(int id);
-  Future<void> hapus(int id);
-}
+import 'storage_contracts.dart';
 
-/// Pengelola singleton SQLite untuk menyimpan ID favorit pada `jelajah_riau.db`.
-class DbHelper implements FavoritStorage {
+export 'storage_contracts.dart';
+
+/// Pengelola singleton SQLite untuk menyimpan ID favorit dan profil lokal pada `jelajah_riau.db`.
+class DbHelper implements FavoritStorage, ProfilStorage {
   DbHelper._();
 
   static final DbHelper instance = DbHelper._();
 
   static const String _namaDatabase = 'jelajah_riau.db';
   static const String _namaTabel = 'favorit';
-  static const int _versiDatabase = 1;
+  static const String _namaTabelProfil = 'profil';
+  static const int _versiDatabase = 2;
 
   Database? _database;
   Future<Database>? _openingDatabase;
@@ -61,6 +56,24 @@ class DbHelper implements FavoritStorage {
         await db.execute(
           'CREATE TABLE $_namaTabel (id INTEGER PRIMARY KEY)',
         );
+        await db.execute(
+          'CREATE TABLE $_namaTabelProfil ('
+          'email TEXT PRIMARY KEY, '
+          'nama TEXT NOT NULL, '
+          'updated_at INTEGER NOT NULL'
+          ')',
+        );
+      },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await db.execute(
+            'CREATE TABLE IF NOT EXISTS $_namaTabelProfil ('
+            'email TEXT PRIMARY KEY, '
+            'nama TEXT NOT NULL, '
+            'updated_at INTEGER NOT NULL'
+            ')',
+          );
+        }
       },
     );
   }
@@ -89,6 +102,39 @@ class DbHelper implements FavoritStorage {
       _namaTabel,
       where: 'id = ?',
       whereArgs: [id],
+    );
+  }
+
+  @override
+  Future<String?> bacaNama(String email) async {
+    final normalized = email.trim().toLowerCase();
+    if (normalized.isEmpty) return null;
+    final db = await database;
+    final rows = await db.query(
+      _namaTabelProfil,
+      columns: ['nama'],
+      where: 'email = ?',
+      whereArgs: [normalized],
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    final nama = (rows.first['nama'] as String?)?.trim();
+    return (nama == null || nama.isEmpty) ? null : nama;
+  }
+
+  @override
+  Future<void> simpanNama(String email, String nama) async {
+    final normalized = email.trim().toLowerCase();
+    if (normalized.isEmpty) return;
+    final db = await database;
+    await db.insert(
+      _namaTabelProfil,
+      {
+        'email': normalized,
+        'nama': nama.trim(),
+        'updated_at': DateTime.now().millisecondsSinceEpoch,
+      },
+      conflictAlgorithm: ConflictAlgorithm.replace,
     );
   }
 

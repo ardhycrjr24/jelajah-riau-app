@@ -93,9 +93,7 @@ void main() {
         await tester.tap(find.byKey(const Key('koridor_filter_btn')));
         await tester.pumpAndSettle();
         await tester.tap(
-          find.byKey(
-            Key('koridor_opt_${KoridorRiau.pesisirKepulauan.name}'),
-          ),
+          find.byKey(Key('koridor_opt_${KoridorRiau.pesisirKepulauan.name}')),
         );
         await tester.pumpAndSettle();
 
@@ -129,9 +127,7 @@ void main() {
         await tester.tap(find.byKey(const Key('koridor_filter_btn')));
         await tester.pumpAndSettle();
         await tester.tap(
-          find.byKey(
-            Key('koridor_opt_${KoridorRiau.aliranSungaiBesar.name}'),
-          ),
+          find.byKey(Key('koridor_opt_${KoridorRiau.aliranSungaiBesar.name}')),
         );
         await tester.pumpAndSettle();
         expect(find.text('5 Wilayah'), findsOneWidget);
@@ -139,9 +135,7 @@ void main() {
         await tester.tap(find.byKey(const Key('koridor_filter_btn')));
         await tester.pumpAndSettle();
         await tester.tap(
-          find.byKey(
-            Key('koridor_opt_${KoridorRiau.huluBukitBarisan.name}'),
-          ),
+          find.byKey(Key('koridor_opt_${KoridorRiau.huluBukitBarisan.name}')),
         );
         await tester.pumpAndSettle();
         expect(find.text('3 Wilayah'), findsOneWidget);
@@ -169,13 +163,15 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        final filterSize =
-            tester.getSize(find.byKey(const Key('koridor_filter_btn')));
+        final filterSize = tester.getSize(
+          find.byKey(const Key('koridor_filter_btn')),
+        );
         expect(filterSize.width, greaterThanOrEqualTo(48));
         expect(filterSize.height, greaterThanOrEqualTo(48));
 
-        final heroCtaSize =
-            tester.getSize(find.byKey(const Key('hero_buka_atlas_btn')));
+        final heroCtaSize = tester.getSize(
+          find.byKey(const Key('hero_buka_atlas_btn')),
+        );
         expect(heroCtaSize.width, greaterThanOrEqualTo(48));
         expect(heroCtaSize.height, greaterThanOrEqualTo(48));
 
@@ -278,7 +274,7 @@ void main() {
 
           expect(find.text('LEMBAR $nomor / 12 · ATLAS RIAU'), findsOneWidget);
           expect(find.text(wilayah.namaLengkap), findsOneWidget);
-          expect(find.text(wilayah.ibukota), findsOneWidget);
+          expect(find.text(wilayah.ibukota), findsWidgets);
           expect(find.text(wilayah.deskripsi), findsOneWidget);
           expect(find.byKey(const Key('detail_hero_photo')), findsOneWidget);
           expect(find.byKey(const Key('detail_photo_caption')), findsOneWidget);

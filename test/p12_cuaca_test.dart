@@ -308,6 +308,47 @@ void main() {
         expect(httpErrClient.closed, isFalse);
       },
     );
+
+    test(
+      'P12-U09: Seluruh 12 kabupaten/kota meneruskan koordinat unik masing-masing ke proxy /api/weather tanpa appid',
+      () async {
+        final captured = <Uri>[];
+        final client = _TrackingMockClient((request) async {
+          captured.add(request.url);
+          return http.Response(
+            _sampleWeatherJson(temp: 30.0, humidity: 77, speed: 2.0),
+            200,
+            headers: {'content-type': 'application/json; charset=utf-8'},
+          );
+        });
+        addTearDown(client.close);
+
+        final service = CuacaService(
+          client: client,
+          apiBaseUrl: 'https://api.jelajahriau.web.id',
+        );
+
+        expect(daftarKabKota.length, 12);
+        final pasanganKoordinat = <String>{};
+
+        for (final item in daftarKabKota) {
+          pasanganKoordinat.add('${item.lat},${item.lon}');
+          await service.ambilCuaca(item.lat, item.lon);
+        }
+
+        expect(pasanganKoordinat.length, 12);
+        expect(captured.length, 12);
+        for (var i = 0; i < daftarKabKota.length; i++) {
+          final item = daftarKabKota[i];
+          final uri = captured[i];
+          expect(uri.host, 'api.jelajahriau.web.id');
+          expect(uri.path, '/api/weather');
+          expect(uri.queryParameters['lat'], item.lat.toString());
+          expect(uri.queryParameters['lon'], item.lon.toString());
+          expect(uri.queryParameters.containsKey('appid'), isFalse);
+        }
+      },
+    );
   });
 
   group('Widget Test CuacaCard & DetailScreen P12 (Dart VM — MockClient)', () {
@@ -634,6 +675,133 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(requestCount, 2);
+      },
+    );
+
+    testWidgets(
+      'P12-W07: Pergantian DetailScreen antar-wilayah memperbarui koordinat proxy & mempertahankan identitas lokal kabKota.namaLengkap (mengabaikan name OpenWeather)',
+      (WidgetTester tester) async {
+        final requestedCoords = <(String?, String?)>[];
+        final client = _TrackingMockClient((request) async {
+          final lat = request.url.queryParameters['lat'];
+          final lon = request.url.queryParameters['lon'];
+          requestedCoords.add((lat, lon));
+
+          // Simulasi respons nyata OpenWeather: koordinat Bengkalis (1.47, 102.1)
+          // sering dikembalikan dengan field "name": "Kota Dumai" (stasiun terdekat).
+          if (lat == '1.47' && lon == '102.1') {
+            return http.Response(
+              jsonEncode({
+                'weather': [
+                  {'description': 'hujan rintik-rintik', 'icon': '10d'},
+                ],
+                'main': {'temp': 29.1, 'humidity': 81},
+                'wind': {'speed': 3.5},
+                'name': 'Kota Dumai',
+              }),
+              200,
+              headers: {'content-type': 'application/json; charset=utf-8'},
+            );
+          }
+          if (lat == '0.5071' && lon == '101.4478') {
+            return http.Response(
+              jsonEncode({
+                'weather': [
+                  {'description': 'awan tersebar', 'icon': '03d'},
+                ],
+                'main': {'temp': 31.0, 'humidity': 74},
+                'wind': {'speed': 2.4},
+                'name': 'Kota Pekanbaru',
+              }),
+              200,
+              headers: {'content-type': 'application/json; charset=utf-8'},
+            );
+          }
+          return http.Response(
+            jsonEncode({
+              'weather': [
+                {'description': 'cerah berawan', 'icon': '02d'},
+              ],
+              'main': {'temp': 27.6, 'humidity': 86},
+              'wind': {'speed': 1.9},
+              'name': 'Stasiun Asing',
+            }),
+            200,
+            headers: {'content-type': 'application/json; charset=utf-8'},
+          );
+        });
+        addTearDown(client.close);
+
+        final service = CuacaService(
+          client: client,
+          apiBaseUrl: 'https://api.jelajahriau.web.id',
+        );
+        final provider = FavoritProvider(storage: FakeFavoritStorage());
+        await provider.muat();
+        addTearDown(provider.dispose);
+
+        final bengkalis = daftarKabKota.firstWhere((k) => k.id == 3);
+        final pekanbaru = daftarKabKota.firstWhere((k) => k.id == 1);
+        final inhil = daftarKabKota.firstWhere((k) => k.id == 11);
+
+        Future<void> pumpDetail(int idTarget) async {
+          final target = daftarKabKota.firstWhere((k) => k.id == idTarget);
+          await tester.pumpWidget(
+            ChangeNotifierProvider<FavoritProvider>.value(
+              value: provider,
+              child: MaterialApp(
+                theme: ThemeData(
+                  useMaterial3: true,
+                  colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
+                ),
+                home: DetailScreen(kabKota: target, cuacaService: service),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+        }
+
+        // 1. Buka Kabupaten Bengkalis — OpenWeather mengembalikan name="Kota Dumai",
+        //    UI WAJIB tetap menampilkan Kabupaten Bengkalis dan TIDAK menampilkan "Kota Dumai".
+        await pumpDetail(bengkalis.id);
+        expect(requestedCoords, [('1.47', '102.1')]);
+        expect(find.text('Kabupaten Bengkalis'), findsOneWidget);
+        expect(
+          find.text('CUACA KABUPATEN BENGKALIS · OPENWEATHER'),
+          findsOneWidget,
+        );
+        expect(find.text('Kota Dumai'), findsNothing);
+        expect(find.text('29°C'), findsOneWidget);
+        expect(find.text('Hujan rintik-rintik'), findsOneWidget);
+
+        // 2. Ganti ke Kota Pekanbaru — koordinat & cuaca harus berubah ke Pekanbaru.
+        await pumpDetail(pekanbaru.id);
+        expect(requestedCoords, [
+          ('1.47', '102.1'),
+          ('0.5071', '101.4478'),
+        ]);
+        expect(find.text('Kota Pekanbaru'), findsOneWidget);
+        expect(
+          find.text('CUACA KOTA PEKANBARU · OPENWEATHER'),
+          findsOneWidget,
+        );
+        expect(find.text('31°C'), findsOneWidget);
+        expect(find.text('Awan tersebar'), findsOneWidget);
+
+        // 3. Ganti ke Kabupaten Indragiri Hilir — koordinat negatif selatan khatulistiwa.
+        await pumpDetail(inhil.id);
+        expect(requestedCoords, [
+          ('1.47', '102.1'),
+          ('0.5071', '101.4478'),
+          ('-0.33', '103.15'),
+        ]);
+        expect(find.text('Kabupaten Indragiri Hilir'), findsOneWidget);
+        expect(
+          find.text('CUACA KABUPATEN INDRAGIRI HILIR · OPENWEATHER'),
+          findsOneWidget,
+        );
+        expect(find.text('Stasiun Asing'), findsNothing);
+        expect(find.text('28°C'), findsOneWidget);
       },
     );
   });

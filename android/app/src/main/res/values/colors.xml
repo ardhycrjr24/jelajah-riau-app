@@ -4,4 +4,6 @@
     <color name="splash_hijau_melayu">#245447</color>
     <color name="splash_emas_songket">#C49A3A</color>
     <color name="splash_ivory">#F5F0E5</color>
+    <!-- Latar Adaptive Launcher Icon resmi Jelajah Riau (Hijau Tua Melayu V4 Concept B) -->
+    <color name="ic_launcher_background">#174C3C</color>
 </resources>

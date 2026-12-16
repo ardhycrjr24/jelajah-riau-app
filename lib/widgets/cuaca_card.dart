@@ -18,12 +18,14 @@ import '../theme/app_theme.dart';
 class CuacaCard extends StatefulWidget {
   final double lat;
   final double lon;
+  final String? namaLokasi;
   final CuacaService? cuacaService;
 
   const CuacaCard({
     super.key,
     required this.lat,
     required this.lon,
+    this.namaLokasi,
     this.cuacaService,
   });
 
@@ -121,9 +123,16 @@ class _CuacaCardState extends State<CuacaCard> {
   }
 
   Widget _buildOverline() {
-    return const Text(
-      'CUACA KONTEKSTUAL · OPENWEATHER',
-      style: TextStyle(
+    final lokasi = widget.namaLokasi?.trim() ?? '';
+    final label = lokasi.isNotEmpty
+        ? 'CUACA ${lokasi.toUpperCase()} · OPENWEATHER'
+        : 'CUACA KONTEKSTUAL · OPENWEATHER';
+    return Text(
+      label,
+      key: const Key('cuaca_card_overline'),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: const TextStyle(
         fontFamily: AppTheme.uiFontFamily,
         fontFamilyFallback: ['Roboto'],
         fontSize: 11,
