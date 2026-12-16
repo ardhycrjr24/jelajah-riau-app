@@ -1,0 +1,7 @@
+# Salin menjadi `.dev.vars` untuk pengembangan lokal (`wrangler dev`).
+# JANGAN PERNAH meng-commit `.dev.vars` ke Git.
+BETTER_AUTH_SECRET=replace-with-32-char-random-secret-key-for-local-dev
+GOOGLE_CLIENT_ID=replace-with-google-oauth-client-id.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=replace-with-google-oauth-client-secret
+OWM_API_KEY=replace-with-openweather-api-key
+RESEND_API_KEY=replace-with-resend-api-key-optional-in-local

@@ -1,0 +1,31 @@
+name = "jelajah-riau-api"
+account_id = "84e52b17fe03ee92a3477efd434a5efa"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Custom Domain API produksi pada zona Cloudflare jelajahriau.web.id
+# (hanya memetakan subdomain api.jelajahriau.web.id tanpa mengubah record DNS lain)
+[[routes]]
+pattern = "api.jelajahriau.web.id"
+custom_domain = true
+
+[vars]
+APP_ORIGIN = "https://jelajahriau.web.id"
+API_BASE_URL = "https://api.jelajahriau.web.id"
+EMAIL_FROM = "Jelajah Riau <noreply@jelajahriau.web.id>"
+
+# Daftarkan ID database D1 setelah menjalankan:
+#   npx wrangler d1 create jelajah-riau-db
+[[d1_databases]]
+binding = "DB"
+database_name = "jelajah-riau-db"
+database_id = "bb40fb4b-ab68-4bd3-959b-b701f227e0bc"
+migrations_dir = "migrations"
+
+# WAJIB: Simpan seluruh secret melalui Cloudflare Secrets (JANGAN ditulis di file ini):
+#   npx wrangler secret put BETTER_AUTH_SECRET
+#   npx wrangler secret put GOOGLE_CLIENT_ID
+#   npx wrangler secret put GOOGLE_CLIENT_SECRET
+#   npx wrangler secret put OWM_API_KEY
+#   npx wrangler secret put RESEND_API_KEY
