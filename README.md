@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="assets/images/splash-crest.png" alt="Logo Resmi Jelajah Riau  -  Lancang Kuning" width="112" />
+  <img src="assets/images/splash-crest.png" alt="Logo Resmi Jelajah Riau (Lancang Kuning)" width="112" />
 </p>
 
 <h1 align="center">Jelajah Riau</h1>
 
 <p align="center">
-  <strong>Atlas Budaya &amp; Panduan Wilayah Provinsi Riau: Lintas Platform Android &amp; Flutter Web</strong>
+  <strong>Atlas Budaya &amp; Panduan Wilayah Provinsi Riau (Lintas Platform Android &amp; Flutter Web)</strong>
 </p>
 
 <p align="center">
@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <a href="https://jelajahriau.web.id"><strong>Aplikasi Web Produksi (jelajahriau.web.id)</strong></a>
+  <a href="https://jelajahriau.web.id"><strong>Aplikasi Web Produksi (https://jelajahriau.web.id)</strong></a>
   &nbsp;&middot;&nbsp;
   <a href="https://api.jelajahriau.web.id/api/health"><strong>Status API Produksi (api.jelajahriau.web.id)</strong></a>
   &nbsp;&middot;&nbsp;
@@ -39,48 +39,48 @@ Seluruh tangkapan layar di bawah ini diambil langsung dari aplikasi aktual Jelaj
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="docs/screenshots/readme/web-desktop-home.png" alt="Web Desktop  -  Beranda Jelajah Riau" width="440" />
+      <img src="docs/screenshots/readme/web-desktop-home.png" alt="Web Desktop - Beranda Jelajah Riau" width="440" />
       <br />
       <sub><strong>Beranda Editorial</strong>: Navigasi atas desktop, pencarian 12 kabupaten/kota, sorotan budaya, dan pintu masuk 172 Kecamatan Explorer.</sub>
     </td>
     <td align="center" width="50%">
-      <img src="docs/screenshots/readme/web-desktop-daftar-wilayah.png" alt="Web Desktop  -  Daftar 12 Kabupaten dan Kota" width="440" />
+      <img src="docs/screenshots/readme/web-desktop-daftar-wilayah.png" alt="Web Desktop - Daftar 12 Kabupaten dan Kota" width="440" />
       <br />
       <sub><strong>Daftar Wilayah</strong>: Direktori 12 kabupaten/kota terkelompok dalam 3 koridor geografis (<em>Pesisir</em>, <em>Sungai</em>, dan <em>Hulu</em>).</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="docs/screenshots/readme/web-desktop-detail-cuaca.png" alt="Web Desktop  -  Detail Kabupaten Bengkalis dan Cuaca OpenWeather" width="440" />
+      <img src="docs/screenshots/readme/web-desktop-detail-cuaca.png" alt="Web Desktop - Detail Kabupaten Bengkalis dan Cuaca OpenWeather" width="440" />
       <br />
       <sub><strong>Detail Wilayah &amp; Cuaca</strong>: Lembar atlas Kabupaten Bengkalis dengan foto berlisensi, cuaca OpenWeather aktual, rujukan Wikipedia, dan Telepon.</sub>
     </td>
     <td align="center" width="50%">
-      <img src="docs/screenshots/readme/web-desktop-detail-kecamatan.png" alt="Web Desktop  -  Detail Kota Dumai dan Daftar 7 Kecamatan" width="440" />
+      <img src="docs/screenshots/readme/web-desktop-detail-kecamatan.png" alt="Web Desktop - Detail Kota Dumai dan Daftar 7 Kecamatan" width="440" />
       <br />
       <sub><strong>Hierarki Kecamatan di Detail</strong>: Peta OpenStreetMap Kota Dumai dan daftar 7 kecamatan resmi BIG dalam tata letak 3 kolom.</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="docs/screenshots/readme/web-desktop-kecamatan-explorer-riau.png" alt="Web Desktop  -  Kecamatan Explorer 172 Kecamatan Riau" width="440" />
+      <img src="docs/screenshots/readme/web-desktop-kecamatan-explorer-riau.png" alt="Web Desktop - Kecamatan Explorer 172 Kecamatan Riau" width="440" />
       <br />
       <sub><strong>Kecamatan Explorer (172 Kecamatan)</strong>: Peta interaktif Provinsi Riau dengan klaster marker dan pembedaan status koordinat BIG.</sub>
     </td>
     <td align="center" width="50%">
-      <img src="docs/screenshots/readme/web-desktop-kecamatan-explorer-selected.png" alt="Web Desktop  -  Sinkronisasi Daftar dan Peta Kecamatan" width="440" />
+      <img src="docs/screenshots/readme/web-desktop-kecamatan-explorer-selected.png" alt="Web Desktop - Sinkronisasi Daftar dan Peta Kecamatan" width="440" />
       <br />
       <sub><strong>Navigasi Dua Arah Daftar &harr; Peta</strong>: Pemilihan Kecamatan Dumai Selatan menampilkan koordinat, luas wilayah, Google Maps, dan tautan <em>Lihat Detail</em>.</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="docs/screenshots/readme/web-desktop-favorit.png" alt="Web Desktop  -  Halaman Favorit" width="440" />
+      <img src="docs/screenshots/readme/web-desktop-favorit.png" alt="Web Desktop - Halaman Favorit" width="440" />
       <br />
       <sub><strong>Halaman Favorit</strong>: Koleksi wilayah tersimpan dalam grid 3 kolom dengan penyimpanan lokal dan sinkronisasi lintas perangkat.</sub>
     </td>
     <td align="center" width="50%">
-      <img src="docs/screenshots/readme/web-desktop-profil.png" alt="Web Desktop  -  Halaman Profil dan Pengaturan Akun" width="440" />
+      <img src="docs/screenshots/readme/web-desktop-profil.png" alt="Web Desktop - Halaman Profil dan Pengaturan Akun" width="440" />
       <br />
       <sub><strong>Profil &amp; Pengaturan Akun</strong>: Kartu identitas penjelajah, pengaturan nama tampilan, dan kontrol keamanan sesi akun.</sub>
     </td>
@@ -92,24 +92,24 @@ Seluruh tangkapan layar di bawah ini diambil langsung dari aplikasi aktual Jelaj
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="docs/screenshots/readme/web-tablet-home.png" alt="Web Tablet  -  Beranda dengan NavigationRail" width="360" />
+      <img src="docs/screenshots/readme/web-tablet-home.png" alt="Web Tablet - Beranda dengan NavigationRail" width="360" />
       <br />
       <sub><strong>Beranda Tablet</strong>: Navigasi samping (<code>NavigationRail</code>), sorotan Kabupaten Siak, dan kartu koridor 2 kolom.</sub>
     </td>
     <td align="center" width="50%">
-      <img src="docs/screenshots/readme/web-tablet-detail-cuaca-peta.png" alt="Web Tablet  -  Detail Kabupaten Bengkalis, Cuaca, dan Peta" width="360" />
+      <img src="docs/screenshots/readme/web-tablet-detail-cuaca-peta.png" alt="Web Tablet - Detail Kabupaten Bengkalis, Cuaca, dan Peta" width="360" />
       <br />
       <sub><strong>Detail Wilayah &amp; Peta</strong>: Cuaca OpenWeather aktual, peta interaktif OpenStreetMap, dan tombol <em>Buka di Google Maps</em>.</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="docs/screenshots/readme/web-tablet-kecamatan-explorer.png" alt="Web Tablet  -  Kecamatan Explorer Bengkalis" width="360" />
+      <img src="docs/screenshots/readme/web-tablet-kecamatan-explorer.png" alt="Web Tablet - Kecamatan Explorer Bengkalis" width="360" />
       <br />
       <sub><strong>Kecamatan Explorer Tablet</strong>: Panel daftar kecamatan dan peta OpenStreetMap berdampingan untuk Kabupaten Bengkalis.</sub>
     </td>
     <td align="center" width="50%">
-      <img src="docs/screenshots/readme/web-tablet-favorit.png" alt="Web Tablet  -  Halaman Favorit" width="360" />
+      <img src="docs/screenshots/readme/web-tablet-favorit.png" alt="Web Tablet - Halaman Favorit" width="360" />
       <br />
       <sub><strong>Favorit Tablet</strong>: Daftar wilayah tersimpan dalam tata letak grid 2 kolom responsif.</sub>
     </td>
@@ -121,71 +121,71 @@ Seluruh tangkapan layar di bawah ini diambil langsung dari aplikasi aktual Jelaj
 <table>
   <tr>
     <td align="center" width="25%">
-      <img src="docs/screenshots/readme/web-mobile-home.png" alt="Web Mobile  -  Beranda Jelajah Riau" width="200" />
+      <img src="docs/screenshots/readme/web-mobile-home.png" alt="Web Mobile - Beranda Jelajah Riau" width="200" />
       <br />
       <sub><strong>Beranda</strong>: Kanopi Hijau Tua Melayu, pencarian wilayah, dan navigasi bawah 3 tab.</sub>
     </td>
     <td align="center" width="25%">
-      <img src="docs/screenshots/readme/web-mobile-detail-cuaca.png" alt="Web Mobile  -  Detail Wilayah dan Cuaca" width="200" />
+      <img src="docs/screenshots/readme/web-mobile-detail-cuaca.png" alt="Web Mobile - Detail Wilayah dan Cuaca" width="200" />
       <br />
       <sub><strong>Detail &amp; Cuaca</strong>: Foto destinasi berbingkai lengkung Melayu, cuaca aktual, dan peta lokasi.</sub>
     </td>
     <td align="center" width="25%">
-      <img src="docs/screenshots/readme/web-mobile-kecamatan-list.png" alt="Web Mobile  -  Daftar Kecamatan Kota Dumai" width="200" />
+      <img src="docs/screenshots/readme/web-mobile-kecamatan-list.png" alt="Web Mobile - Daftar Kecamatan Kota Dumai" width="200" />
       <br />
       <sub><strong>Daftar Kecamatan</strong>: Hierarki 7 kecamatan Kota Dumai beserta tombol Wikipedia, Telepon, dan Explorer.</sub>
     </td>
     <td align="center" width="25%">
-      <img src="docs/screenshots/readme/web-mobile-kecamatan-explorer.png" alt="Web Mobile  -  Kecamatan Explorer Mode Peta" width="200" />
+      <img src="docs/screenshots/readme/web-mobile-kecamatan-explorer.png" alt="Web Mobile - Kecamatan Explorer Mode Peta" width="200" />
       <br />
       <sub><strong>Kecamatan Explorer</strong>: Peta mobile dengan kartu detail Kecamatan Bengkalis dan tautan Google Maps.</sub>
     </td>
   </tr>
 </table>
 
-### 4. Android Mobile (Android Emulator: Android 16 / API 36)
+### 4. Android Mobile (Android Emulator, Android 16 / API 36)
 
 <table>
   <tr>
     <td align="center" width="25%">
-      <img src="docs/screenshots/readme/android-login.png" alt="Android  -  Halaman Masuk dengan Email dan Google OAuth" width="200" />
+      <img src="docs/screenshots/readme/android-login.png" alt="Android - Halaman Masuk dengan Email dan Google OAuth" width="200" />
       <br />
       <sub><strong>Masuk Akun</strong>: Form email/password dan autentikasi <em>Lanjutkan dengan Google</em>.</sub>
     </td>
     <td align="center" width="25%">
-      <img src="docs/screenshots/readme/android-home.png" alt="Android  -  Beranda Jelajah Riau" width="200" />
+      <img src="docs/screenshots/readme/android-home.png" alt="Android - Beranda Jelajah Riau" width="200" />
       <br />
       <sub><strong>Beranda Android</strong>: Sorotan Istana Siak, Kuantan Singingi, Bengkalis, dan Kota Pekanbaru.</sub>
     </td>
     <td align="center" width="25%">
-      <img src="docs/screenshots/readme/android-detail-cuaca-peta.png" alt="Android  -  Detail Kabupaten Bengkalis, Cuaca, dan Peta OSM" width="200" />
+      <img src="docs/screenshots/readme/android-detail-cuaca-peta.png" alt="Android - Detail Kabupaten Bengkalis, Cuaca, dan Peta OSM" width="200" />
       <br />
       <sub><strong>Detail, Cuaca &amp; Peta</strong>: Cuaca OpenWeather aktual (<code>30&deg;C</code>), peta OpenStreetMap, dan Google Maps.</sub>
     </td>
     <td align="center" width="25%">
-      <img src="docs/screenshots/readme/android-detail-kecamatan.png" alt="Android  -  Daftar Kecamatan di Detail Kota Dumai" width="200" />
+      <img src="docs/screenshots/readme/android-detail-kecamatan.png" alt="Android - Daftar Kecamatan di Detail Kota Dumai" width="200" />
       <br />
       <sub><strong>Hierarki Kecamatan</strong>: Daftar 7 kecamatan Kota Dumai dan tombol pintasan ke Explorer.</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="25%">
-      <img src="docs/screenshots/readme/android-kecamatan-detail.png" alt="Android  -  Halaman Detail Kecamatan Bukit Kapur" width="200" />
+      <img src="docs/screenshots/readme/android-kecamatan-detail.png" alt="Android - Halaman Detail Kecamatan Bukit Kapur" width="200" />
       <br />
       <sub><strong>Detail Kecamatan</strong>: Informasi Bukit Kapur (<code>14.72.03</code>), luas wilayah, peta titik, dan sumber BIG.</sub>
     </td>
     <td align="center" width="25%">
-      <img src="docs/screenshots/readme/android-kecamatan-explorer.png" alt="Android  -  Kecamatan Explorer Kota Dumai" width="200" />
+      <img src="docs/screenshots/readme/android-kecamatan-explorer.png" alt="Android - Kecamatan Explorer Kota Dumai" width="200" />
       <br />
       <sub><strong>Kecamatan Explorer</strong>: Peta 7 kecamatan Kota Dumai dengan navigasi dua arah ke Detail Kecamatan.</sub>
     </td>
     <td align="center" width="25%">
-      <img src="docs/screenshots/readme/android-favorit.png" alt="Android  -  Tab Favorit" width="200" />
+      <img src="docs/screenshots/readme/android-favorit.png" alt="Android - Tab Favorit" width="200" />
       <br />
       <sub><strong>Tab Favorit</strong>: Koleksi wilayah favorit tersimpan lokal di SQLite dan tersinkron ke cloud.</sub>
     </td>
     <td align="center" width="25%">
-      <img src="docs/screenshots/readme/android-profil.png" alt="Android  -  Tab Profil" width="200" />
+      <img src="docs/screenshots/readme/android-profil.png" alt="Android - Tab Profil" width="200" />
       <br />
       <sub><strong>Tab Profil</strong>: Status akun aktif, pengelolaan <em>Edit Nama</em>, dan tombol <em>Keluar</em> dengan konfirmasi.</sub>
     </td>
@@ -196,21 +196,21 @@ Seluruh tangkapan layar di bawah ini diambil langsung dari aplikasi aktual Jelaj
 
 ## Tentang Proyek
 
-**Jelajah Riau** adalah aplikasi panduan wilayah dan atlas budaya Provinsi Riau yang dibangun menggunakan **Flutter** (Android dan Flutter Web) serta backend serverless **Cloudflare Workers**. Proyek ini bermula dari pengerjaan bertahap proyek akademik **Pertemuan 8 hingga Pertemuan 12 (P8–P12)** sesuai [`BRIEF.md`](BRIEF.md), kemudian dikembangkan lebih lanjut hingga siap digunakan lintas platform dengan infrastruktur produksi di `jelajahriau.web.id`.
+**Jelajah Riau** adalah aplikasi panduan wilayah dan atlas budaya Provinsi Riau yang dibangun menggunakan **Flutter** (Android dan Flutter Web) serta backend serverless **Cloudflare Workers**. Proyek ini bermula dari pengerjaan bertahap proyek akademik **Pertemuan 8 hingga Pertemuan 12 (P8–P12)** sesuai [`BRIEF.md`](BRIEF.md), kemudian dikembangkan lebih lanjut hingga siap digunakan lintas platform dengan infrastruktur produksi di [https://jelajahriau.web.id](https://jelajahriau.web.id).
 
 Ruang lingkup aplikasi mencakup seluruh **12 kabupaten/kota** dan **172 kecamatan** resmi di Provinsi Riau, informasi cuaca aktual berbasis koordinat geografis masing-masing wilayah, pemetaan interaktif berbasis OpenStreetMap, serta pengelolaan akun dan koleksi favorit yang tersimpan lokal (*offline-first*) sekaligus tersinkronisasi antarperangkat. Identitas visual aplikasi mengangkat palet **Hijau Tua Melayu (`#174C3C`)**, **Emas Lancang Kuning (`#D6A84B` / `#C49A3A`)**, **Marun Melayu (`#8B2028`)**, dan **Ivory (`#F4EBDD`)** dengan tipografi *Playfair Display* dan *Lato* di atas fondasi Material 3.
 
 ---
 
-## Fitur Utama: Jobsheet P8 sampai P12
+## Fitur Utama (Jobsheet P8 sampai P12)
 
 Bagian ini merangkum **fitur wajib akademik** sesuai rangkaian Jobsheet Pertemuan 8 sampai Pertemuan 12. Seluruh kontrak fungsional wajib dipertahankan utuh di Android maupun Web:
 
-- **P8: Direktori Wilayah, Pencarian, & Detail:** Menampilkan daftar seluruh 12 kabupaten/kota di Provinsi Riau, pencarian *case-insensitive* secara langsung, status hasil kosong dengan aksi reset, serta halaman detail wilayah (ibu kota, koordinat, dan deskripsi).
-- **P9: Registrasi, Login, & Validasi Formulir:** Halaman masuk dan daftar akun dengan validasi format email, panjang kata sandi, konfirmasi kata sandi, tombol visibilitas kata sandi, indikator loading, dan umpan balik pesan error.
-- **P10: Navigasi Utama, Profil, & Manajemen Sesi:** Navigasi tiga bagian utama (**Jelajah**, **Favorit**, **Profil**) yang menjaga posisi state antar-tab, halaman ubah nama profil (*Edit Nama*) dengan notifikasi konfirmasi, serta dialog konfirmasi keluar (*Logout*).
-- **P11: Penyimpanan Lokal SQLite, Favorit, & Fitur Native:** Persistensi daftar favorit pada perangkat Android menggunakan `sqflite` (`jelajah_riau.db`), pengelolaan state favorit bersama dengan `Provider` (`FavoritProvider`), serta integrasi fitur native melalui `url_launcher` (membuka rujukan Wikipedia pada browser dan panggilan nomor contoh latihan pada dialer).
-- **P12: Integrasi OpenWeather API:** Pengambilan data cuaca aktual berbasis koordinat latitude dan longitude masing-masing kabupaten/kota, lengkap dengan tampilan suhu, deskripsi cuaca, kelembapan, kecepatan angin, serta penanganan state *loading*, *error*, dan coba lagi.
+- **P8 (Direktori Wilayah, Pencarian, & Detail):** Menampilkan daftar seluruh 12 kabupaten/kota di Provinsi Riau, pencarian *case-insensitive* secara langsung, status hasil kosong dengan aksi reset, serta halaman detail wilayah (ibu kota, koordinat, dan deskripsi).
+- **P9 (Registrasi, Login, & Validasi Formulir):** Halaman masuk dan daftar akun dengan validasi format email, panjang kata sandi, konfirmasi kata sandi, tombol visibilitas kata sandi, indikator loading, dan umpan balik pesan error.
+- **P10 (Navigasi Utama, Profil, & Manajemen Sesi):** Navigasi tiga bagian utama (**Jelajah**, **Favorit**, **Profil**) yang menjaga posisi state antar-tab, halaman ubah nama profil (*Edit Nama*) dengan notifikasi konfirmasi, serta dialog konfirmasi keluar (*Logout*).
+- **P11 (Penyimpanan Lokal SQLite, Favorit, & Fitur Native):** Persistensi daftar favorit pada perangkat Android menggunakan `sqflite` (`jelajah_riau.db`), pengelolaan state favorit bersama dengan `Provider` (`FavoritProvider`), serta integrasi fitur native melalui `url_launcher` (membuka rujukan Wikipedia pada browser dan panggilan nomor contoh latihan pada dialer).
+- **P12 (Integrasi OpenWeather API):** Pengambilan data cuaca aktual berbasis koordinat latitude dan longitude masing-masing kabupaten/kota, lengkap dengan tampilan suhu, deskripsi cuaca, kelembapan, kecepatan angin, serta penanganan state *loading*, *error*, dan coba lagi.
 
 ---
 
@@ -226,7 +226,7 @@ Di luar kebutuhan wajib Jobsheet P8–P12, proyek ini dilengkapi pengembangan la
 - **Peta Interaktif OpenStreetMap:** Integrasi `flutter_map` pada halaman Detail Kabupaten/Kota, Detail Kecamatan, dan Kecamatan Explorer dengan kontrol *zoom*, *recenter*, atribusi OpenStreetMap, dan *HTTP tile caching* (`BuiltInMapCachingProvider`, batas 100 MB).
 - **Integrasi Google Maps:** Pintasan koordinat langsung ke Google Maps dari Detail Kabupaten/Kota, Detail Kecamatan, dan kartu kecamatan terpilih di Kecamatan Explorer.
 - **Validasi Geografis Wilayah Riau (Point-in-Polygon):** Proxy cuaca backend memvalidasi koordinat permintaan terhadap geometri batas administratif resmi Provinsi Riau dari BIG skala `1:50.000` (12 fitur, 83 poligon daratan dan pulau) sehingga permintaan di luar wilayah Riau ditolak dengan HTTP `400`.
-- **Responsive Layout Desktop, Tablet, & Mobile:** Adaptasi tata letak khusus lintas ukuran layar: *Top Editorial Canopy Bar* dan layout multi-kolom untuk Desktop (`≥1024 px`), `NavigationRail` dan grid 2 kolom untuk Tablet (`600–1023 px`), serta `NavigationBar` mobile untuk layar kecil (`<600 px`).
+- **Responsive Layout Desktop, Tablet, & Mobile:** Adaptasi tata letak khusus lintas ukuran layar, meliputi *Top Editorial Canopy Bar* dan layout multi-kolom untuk Desktop (`≥1024 px`), `NavigationRail` dan grid 2 kolom untuk Tablet (`600–1023 px`), serta `NavigationBar` mobile untuk layar kecil (`<600 px`).
 - **Backend Cloudflare Workers & Better Auth:** Layanan API terpadu menggunakan Hono, Better Auth, Kysely-D1, *rate limiting*, dan proxy server-side `/api/weather` agar API key OpenWeather tidak pernah tertanam dalam bundle JavaScript Flutter Web.
 
 ---
@@ -445,7 +445,7 @@ Total pengujian otomatis lintas Flutter dan backend saat ini: **186 / 186 lulus*
 
 Aplikasi di-deploy pada infrastruktur **Cloudflare Free Plan** (tanpa VPS):
 
-- **Flutter Web (`jelajah-riau-web`):** Disajikan melalui **Cloudflare Workers Static Assets** dengan konfigurasi [`wrangler.jsonc`](wrangler.jsonc) pada domain `https://jelajahriau.web.id` (dukungan *single-page application* dan *security headers*).
+- **Flutter Web (`jelajah-riau-web`):** Disajikan melalui **Cloudflare Workers Static Assets** dengan konfigurasi [`wrangler.jsonc`](wrangler.jsonc) pada domain [https://jelajahriau.web.id](https://jelajahriau.web.id) (dukungan *single-page application* dan *security headers*).
 - **Backend API (`jelajah-riau-api`):** Dijalankan melalui **Cloudflare Workers** dengan konfigurasi [`backend/wrangler.toml`](backend/wrangler.toml) pada domain `https://api.jelajahriau.web.id`, terhubung ke database **Cloudflare D1** (`jelajah-riau-db`, 6 tabel migrasi `0001_init.sql`).
 - **Keamanan Kredensial:** Seluruh kredensial pihak ketiga (`BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `OWM_API_KEY`, dan `RESEND_API_KEY`) disimpan menggunakan *Cloudflare Secrets* (`wrangler secret put`) dan tidak pernah disertakan dalam repository maupun bundle aplikasi.
 
@@ -462,9 +462,9 @@ Seluruh modul wajib **Jobsheet P8–P12** dan pengembangan lanjutan (Flutter Web
 ### Kredit & Atribusi
 
 - **Konteks Akademik:** Dikembangkan sebagai proyek aplikasi mobile Flutter bertahap (Pertemuan 8–12) mengacu pada [`BRIEF.md`](BRIEF.md) dengan arsip bukti pengujian lengkap pada [`docs/testing/P08/`](docs/testing/P08/) sampai [`docs/testing/P12/`](docs/testing/P12/).
-- **Pengembang:** `@ardhycrjr24`: **Anak Terubuk Dev**.
+- **Pengembang:** `@ardhycrjr24` (**Anak Terubuk Dev**).
 - **Atribusi Data & Peta:**
-  - Data batas wilayah Provinsi Riau dan 172 kecamatan beserta kode administratif bersumber dari **Badan Informasi Geospasial (BIG)**: dokumentasi lengkap di [`docs/technical/RIAU_BOUNDARY_DATA.md`](docs/technical/RIAU_BOUNDARY_DATA.md) dan [`docs/technical/KECAMATAN_RIAU_DATASET_AUDIT.md`](docs/technical/KECAMATAN_RIAU_DATASET_AUDIT.md).
+  - Data batas wilayah Provinsi Riau dan 172 kecamatan beserta kode administratif bersumber dari **Badan Informasi Geospasial (BIG)** (dokumentasi lengkap di [`docs/technical/RIAU_BOUNDARY_DATA.md`](docs/technical/RIAU_BOUNDARY_DATA.md) dan [`docs/technical/KECAMATAN_RIAU_DATASET_AUDIT.md`](docs/technical/KECAMATAN_RIAU_DATASET_AUDIT.md)).
   - Peta interaktif menggunakan tile **OpenStreetMap** (`© OpenStreetMap contributors`).
   - Data cuaca aktual bersumber dari **OpenWeatherMap**.
   - Atribusi fotografer dan lisensi fotografi destinasi (Wikimedia Commons) terdokumentasi di [`docs/design/v2.1/PHOTO_ASSET_CREDITS.md`](docs/design/v2.1/PHOTO_ASSET_CREDITS.md).
