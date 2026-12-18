@@ -1175,6 +1175,7 @@ aside[id],
   font-size: 12px;
   line-height: 1.5;
   color: #B9CFC5;
+  overflow-wrap: anywhere;
 }
 
 .release-spec-card {
@@ -1737,6 +1738,7 @@ dialog.native-modal::backdrop {
   line-height: 1.55;
   color: var(--color-text-secondary);
   white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 
 .modal-reminder {
