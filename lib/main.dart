@@ -1,6 +1,7 @@
 // lib/main.dart
 // Titik masuk utama aplikasi Jelajah Riau (tahap P11: Fitur Native, SQLite, & Provider).
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -50,13 +51,43 @@ class JelajahRiauApp extends StatelessWidget {
     this.showSplash = false,
   });
 
-  bool _isKecamatanPublicRoute(String? routeName) {
-    if (routeName == null || routeName.isEmpty) return false;
-    final path = Uri.tryParse(routeName)?.path ?? routeName;
-    final normalized = path.endsWith('/') && path.length > 1
-        ? path.substring(0, path.length - 1)
-        : path;
+  /// Menormalkan path rute termasuk saat Flutter Web dihosting pada base path `/app/`.
+  static String normalizeRoutePath(String? routeName) {
+    if (routeName == null || routeName.isEmpty) return '/';
+    var path = Uri.tryParse(routeName)?.path ?? routeName;
+    if (path.isEmpty) return '/';
+    if (!path.startsWith('/')) {
+      path = '/$path';
+    }
+    if (path.endsWith('/') && path.length > 1) {
+      path = path.substring(0, path.length - 1);
+    }
+    if (path == '/app') {
+      return '/';
+    }
+    if (path.startsWith('/app/')) {
+      final stripped = path.substring(4);
+      return stripped.isEmpty ? '/' : stripped;
+    }
+    return path;
+  }
+
+  static bool isKecamatanPublicPath(String? routeName) {
+    final normalized = normalizeRoutePath(routeName);
     return normalized == '/kecamatan' || normalized == '/kecamatan-explorer';
+  }
+
+  bool _isKecamatanPublicRoute(String? routeName) {
+    if (isKecamatanPublicPath(routeName)) {
+      return true;
+    }
+    // Saat akses/refresh langsung `/app/kecamatan` tanpa fragment `#` pada
+    // HashUrlStrategy default Flutter Web, `initialRouteName` bernilai `/`
+    // sementara path asli browser berada di `Uri.base.path`.
+    if (kIsWeb && normalizeRoutePath(routeName) == '/') {
+      return isKecamatanPublicPath(Uri.base.path);
+    }
+    return false;
   }
 
   Widget _resolveEntryWidget(String? routeName) {

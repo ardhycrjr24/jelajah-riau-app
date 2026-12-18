@@ -2,6 +2,7 @@
   "$schema": "backend/node_modules/wrangler/config-schema.json",
   "name": "jelajah-riau-web",
   "account_id": "84e52b17fe03ee92a3477efd434a5efa",
+  "main": "workers/web-router.js",
   "compatibility_date": "2026-01-01",
   "observability": {
     "enabled": true
@@ -13,7 +14,8 @@
     }
   ],
   "assets": {
-    "directory": "build/web",
-    "not_found_handling": "single-page-application"
+    "directory": "build/site",
+    "binding": "ASSETS",
+    "not_found_handling": "none"
   }
 }
