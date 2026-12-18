@@ -14,6 +14,7 @@
 
 import { initCanopyScene } from '/download/canopy-scene.js';
 
+const LOCAL_RELEASE_MANIFEST = '/download/release.json';
 const GITHUB_RELEASE_API =
   'https://api.github.com/repos/ardhycrjr24/jelajah-riau-app/releases/latest';
 const REQUEST_TIMEOUT_MS = 12000;
@@ -69,33 +70,62 @@ function formatIndonesianDate(isoString) {
   }).format(date);
 }
 
-function isValidHttpsUrl(rawUrl) {
+function isValidDownloadUrl(rawUrl) {
   if (typeof rawUrl !== 'string' || !rawUrl.trim()) return false;
+  const trimmed = rawUrl.trim();
+  // Izinkan path same-origin aman untuk distribusi APK langsung di jelajahriau.web.id/download/releases/
+  if (
+    trimmed.startsWith('/download/releases/') &&
+    !trimmed.startsWith('//') &&
+    !trimmed.includes('..') &&
+    !trimmed.includes('\\') &&
+    trimmed.toLowerCase().endsWith('.apk')
+  ) {
+    return true;
+  }
   try {
-    const parsed = new URL(rawUrl);
+    const parsed = new URL(trimmed);
     return parsed.protocol === 'https:';
   } catch {
     return false;
   }
 }
 
-function pickApkAsset(assets) {
-  if (!Array.isArray(assets)) return null;
+function pickApkAssets(assets) {
+  if (!Array.isArray(assets)) return { primary: null, secondary: null };
 
   const validApks = assets.filter(
     (asset) =>
       asset &&
       typeof asset.name === 'string' &&
       asset.name.toLowerCase().endsWith('.apk') &&
-      isValidHttpsUrl(asset.browser_download_url)
+      isValidDownloadUrl(asset.browser_download_url)
   );
 
-  if (validApks.length === 0) return null;
+  if (validApks.length === 0) return { primary: null, secondary: null };
 
-  const preferredRelease = validApks.find(
+  const releaseOnly = validApks.filter(
     (asset) => !asset.name.toLowerCase().includes('debug')
   );
-  return preferredRelease || validApks[0];
+  const candidates = releaseOnly.length > 0 ? releaseOnly : validApks;
+
+  const arm64 = candidates.find((asset) =>
+    asset.name.toLowerCase().includes('arm64')
+  );
+  const universal = candidates.find(
+    (asset) =>
+      !asset.name.toLowerCase().includes('armeabi') &&
+      !asset.name.toLowerCase().includes('x86')
+  );
+  const primary = arm64 || universal || candidates[0];
+
+  const secondary =
+    candidates.find(
+      (asset) =>
+        asset !== primary && asset.name.toLowerCase().includes('armeabi-v7a')
+    ) || null;
+
+  return { primary, secondary };
 }
 
 function setAllText(selector, value) {
@@ -457,6 +487,51 @@ function renderReleaseError(detailMessage) {
   }
 }
 
+function parseReleasePayload(payload) {
+  const { primary: apkAsset, secondary: secondaryAsset } = pickApkAssets(
+    payload?.assets
+  );
+  if (!apkAsset) return null;
+
+  const version =
+    (typeof payload.tag_name === 'string' && payload.tag_name.trim()) ||
+    (typeof payload.name === 'string' && payload.name.trim()) ||
+    'Rilis Terbaru';
+
+  const releaseName =
+    typeof payload.name === 'string' && payload.name.trim()
+      ? payload.name.trim()
+      : '';
+
+  const publishedDate = formatIndonesianDate(
+    payload.published_at || payload.created_at
+  );
+
+  const digest =
+    typeof apkAsset.digest === 'string' && apkAsset.digest.trim()
+      ? apkAsset.digest.trim()
+      : '';
+
+  return {
+    version,
+    releaseName,
+    publishedDate,
+    assetName: apkAsset.name,
+    sizeBytes: apkAsset.size,
+    sizeFormatted: formatBytes(apkAsset.size),
+    downloadUrl: apkAsset.browser_download_url,
+    digest,
+    secondaryAsset: secondaryAsset
+      ? {
+          name: secondaryAsset.name,
+          sizeFormatted: formatBytes(secondaryAsset.size),
+          downloadUrl: secondaryAsset.browser_download_url,
+        }
+      : null,
+    body: typeof payload.body === 'string' ? payload.body : '',
+  };
+}
+
 async function fetchLatestRelease() {
   if (activeFetchController) {
     activeFetchController.abort();
@@ -469,6 +544,32 @@ async function fetchLatestRelease() {
   renderReleaseLoading();
 
   try {
+    // 1. Cek manifest rilis resmi same-origin (`/download/release.json`) terlebih dahulu
+    //    agar unduhan langsung dari Cloudflare Edge aktif tanpa perlu membuka repo privat.
+    try {
+      const localRes = await fetch(LOCAL_RELEASE_MANIFEST, {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+        cache: 'no-store',
+        credentials: 'same-origin',
+        signal: controller.signal,
+      });
+      if (localRes.ok) {
+        const localPayload = await localRes.json();
+        const parsedLocal = parseReleasePayload(localPayload);
+        if (parsedLocal) {
+          renderReleaseAvailable(parsedLocal);
+          return;
+        }
+      }
+    } catch (localErr) {
+      if (localErr && localErr.name === 'AbortError') {
+        throw localErr;
+      }
+      // Lanjut ke fallback GitHub Releases publik bila manifest lokal belum tersedia.
+    }
+
+    // 2. Fallback: cek GitHub Releases API publik (tanpa token)
     const response = await fetch(GITHUB_RELEASE_API, {
       method: 'GET',
       headers: {
@@ -501,45 +602,16 @@ async function fetchLatestRelease() {
     }
 
     const payload = await response.json();
-    const apkAsset = pickApkAsset(payload?.assets);
+    const parsedRelease = parseReleasePayload(payload);
 
-    if (!apkAsset) {
+    if (!parsedRelease) {
       renderReleaseUnavailable(
         'Rilis ditemukan, namun berkas instalasi Android (.apk) belum tersedia untuk diunduh saat ini.'
       );
       return;
     }
 
-    const version =
-      (typeof payload.tag_name === 'string' && payload.tag_name.trim()) ||
-      (typeof payload.name === 'string' && payload.name.trim()) ||
-      'Rilis Terbaru';
-
-    const releaseName =
-      typeof payload.name === 'string' && payload.name.trim()
-        ? payload.name.trim()
-        : '';
-
-    const publishedDate = formatIndonesianDate(
-      payload.published_at || payload.created_at
-    );
-
-    const digest =
-      typeof apkAsset.digest === 'string' && apkAsset.digest.trim()
-        ? apkAsset.digest.trim()
-        : '';
-
-    renderReleaseAvailable({
-      version,
-      releaseName,
-      publishedDate,
-      assetName: apkAsset.name,
-      sizeBytes: apkAsset.size,
-      sizeFormatted: formatBytes(apkAsset.size),
-      downloadUrl: apkAsset.browser_download_url,
-      digest,
-      body: typeof payload.body === 'string' ? payload.body : '',
-    });
+    renderReleaseAvailable(parsedRelease);
   } catch (err) {
     if (err && err.name === 'AbortError') {
       // Only surface timeout error if this controller is still the active request
@@ -612,6 +684,7 @@ function initDownloadModal() {
   const metaEl = document.getElementById('modalApkMeta');
   const statusEl = document.getElementById('modalDownloadStatus');
   const realLink = document.getElementById('modalRealDownloadLink');
+  const altAbiEl = document.getElementById('modalAltAbi');
 
   if (!modal || !filenameEl || !metaEl || !statusEl || !realLink) return;
 
@@ -621,7 +694,7 @@ function initDownloadModal() {
     'Setelah unduhan selesai di browser, buka berkas APK dari folder Unduhan lalu izinkan pemasangan dari sumber browser Anda jika diminta Android.';
 
   realLink.addEventListener('click', (event) => {
-    if (!activeRelease || !isValidHttpsUrl(activeRelease.downloadUrl)) {
+    if (!activeRelease || !isValidDownloadUrl(activeRelease.downloadUrl)) {
       event.preventDefault();
       return;
     }
@@ -640,13 +713,30 @@ function initDownloadModal() {
         `Dipublikasikan ${activeRelease.publishedDate}`,
       ];
       if (activeRelease.digest) {
-        metaLines.push(`Integritas: ${activeRelease.digest}`);
+        metaLines.push(`SHA-256: ${activeRelease.digest}`);
       }
       metaEl.textContent = metaLines.join('\n');
 
       statusEl.textContent = defaultReminder;
       realLink.href = activeRelease.downloadUrl;
       realLink.setAttribute('download', activeRelease.assetName);
+
+      if (altAbiEl) {
+        if (activeRelease.secondaryAsset) {
+          altAbiEl.hidden = false;
+          const prefix = document.createTextNode(
+            'Menggunakan ponsel Android 32-bit lama? Unduh varian '
+          );
+          const altLink = document.createElement('a');
+          altLink.href = activeRelease.secondaryAsset.downloadUrl;
+          altLink.setAttribute('download', activeRelease.secondaryAsset.name);
+          altLink.textContent = `armeabi-v7a (${activeRelease.secondaryAsset.sizeFormatted})`;
+          altAbiEl.replaceChildren(prefix, altLink, document.createTextNode('.'));
+        } else {
+          altAbiEl.hidden = true;
+          altAbiEl.replaceChildren();
+        }
+      }
 
       if (typeof modal.showModal === 'function') {
         modal.showModal();
