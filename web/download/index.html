@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#174C3C">
+  <meta
+    name="description"
+    content="Unduh aplikasi Android Jelajah Riau secara langsung di jelajahriau.web.id/download. Atlas budaya 12 kabupaten/kota dan 172 kecamatan Provinsi Riau dengan peta OpenStreetMap dan cuaca aktual OpenWeather."
+  >
+  <title>Download Aplikasi Android — Jelajah Riau</title>
+
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/icons/Icon-192.png">
+  <link rel="canonical" href="https://jelajahriau.web.id/download">
+
+  <!-- Pinned Three.js module with Subresource Integrity (loaded lazily by canopy-scene.js) -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"
+    },
+    "integrity": {
+      "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js": "sha384-IDC7sAMAIMB/TZ6dgKKPPAKZ2bXXXP8+FBMBC8cU319eBhKITx+PaalhfDkDNH28"
+    }
+  }
+  </script>
+
+  <link rel="stylesheet" href="/download/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#konten-utama">Langsung ke konten utama</a>
+
+  <!-- =======================================================================
+       1. NAVIGATION BAR
+       ======================================================================= -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="Beranda Jelajah Riau">
+        <span class="brand-crest" aria-hidden="true">
+          <img
+            src="/assets/assets/images/splash-crest.png"
+            alt=""
+            width="32"
+            height="32"
+            decoding="async"
+          >
+        </span>
+        <span class="brand-copy">
+          <span class="brand-name">Jelajah Riau</span>
+          <span class="brand-sub">ATLAS BUDAYA · PROVINSI RIAU</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Navigasi utama">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="/">Beranda</a></li>
+          <li><a class="nav-link" href="/kecamatan">Jelajah</a></li>
+          <li><a class="nav-link" href="#fitur-utama">Tentang</a></li>
+          <li><a class="nav-link is-active" href="/download" aria-current="page">Download</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <span class="route-chip" aria-label="Alamat halaman unduh resmi">
+          <span class="route-dot" aria-hidden="true"></span>
+          <span>jelajahriau.web.id/download</span>
+        </span>
+        <button
+          type="button"
+          class="btn-nav-download"
+          data-download-trigger
+          aria-disabled="true"
+          disabled
+        >
+          Unduh APK
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="konten-utama">
+    <!-- =====================================================================
+         2. HERO — NATURE EXPERIENCE PANORAMA (BUKIT TIGAPULUH + THREE.JS)
+         ===================================================================== -->
+    <section class="hero" id="hero-canopy" aria-labelledby="hero-title">
+      <!-- Authentic Riau tropical rainforest photograph (LCP candidate) -->
+      <div class="hero-media" aria-hidden="true">
+        <img
+          class="hero-bg-photo"
+          src="/assets/assets/images/indragiri-hulu-bukit-tiga-puluh.jpg"
+          alt=""
+          width="1440"
+          height="960"
+          fetchpriority="high"
+          decoding="async"
+        >
+        <div class="hero-scrim"></div>
+
+        <!-- Static botanical vector canopy fallback (always crisp, zero WebGL required) -->
+        <svg
+          class="hero-canopy-svg"
+          viewBox="0 0 1440 748"
+          preserveAspectRatio="xMidYMid slice"
+          focusable="false"
+        >
+          <path
+            class="canopy-layer canopy-mist"
+            d="M0 652 Q320 562 700 627 T1440 602 L1440 752 L0 752 Z"
+            fill="#164A39"
+            fill-opacity="0.42"
+          />
+          <path
+            class="canopy-layer canopy-left"
+            d="M-20 440 C70 465 120 525 105 600 C145 620 165 685 110 760 L-20 760 Z"
+            fill="#071C15"
+            fill-opacity="0.62"
+          />
+          <path
+            class="canopy-layer canopy-frond-top"
+            d="M1460 -12 C1360 8 1275 50 1212 120 C1285 90 1360 84 1430 100 C1345 132 1272 180 1224 248 C1315 203 1388 178 1460 174 Z"
+            fill="#1D5C47"
+            fill-opacity="0.54"
+            stroke="#D6A84B"
+            stroke-opacity="0.28"
+            stroke-width="1"
+          />
+          <path
+            class="canopy-layer canopy-frond-bottom"
+            d="M1460 756 L1460 552 C1385 584 1332 628 1290 680 C1262 634 1218 598 1154 580 C1194 644 1210 698 1212 756 Z"
+            fill="#09251C"
+            fill-opacity="0.80"
+            stroke="#D6A84B"
+            stroke-opacity="0.22"
+            stroke-width="1"
+          />
+          <circle class="canopy-dew dew-1" cx="816" cy="132" r="5" fill="#D6A84B" fill-opacity="0.68" />
+          <circle class="canopy-dew dew-2" cx="1266" cy="214" r="3" fill="#E5EFE9" fill-opacity="0.62" />
+          <circle class="canopy-dew dew-3" cx="752" cy="528" r="4" fill="#D6A84B" fill-opacity="0.56" />
+        </svg>
+
+        <!-- Lazy-initialized lightweight Three.js Ambient Canopy canvas -->
+        <canvas id="canopyCanvas" class="hero-three-canvas"></canvas>
+      </div>
+
+      <div class="container hero-grid">
+        <!-- Left Copy Column -->
+        <div class="hero-copy">
+          <div class="hero-eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            <span>APLIKASI ANDROID · ATLAS ALAM &amp; BUDAYA RIAU</span>
+          </div>
+
+          <h1 id="hero-title" class="hero-headline">
+            Jelajah Riau, Kini dalam Genggaman
+          </h1>
+
+          <p class="hero-description">
+            Bawa panduan resmi 12 kabupaten/kota dan 172 kecamatan Provinsi Riau ke ponsel Android Anda. Dilengkapi peta interaktif OpenStreetMap, cuaca aktual OpenWeather, fotografi berlisensi, serta koleksi favorit yang tersimpan langsung di perangkat.
+          </p>
+
+          <div class="hero-cta-row">
+            <button
+              type="button"
+              class="btn-primary-chamfer"
+              id="heroDownloadBtn"
+              data-download-trigger
+              aria-busy="true"
+              disabled
+            >
+              <svg class="btn-icon" viewBox="0 0 18 18" width="18" height="18" aria-hidden="true" focusable="false">
+                <path d="M9 2v10m-4-4 4 4 4-4M3 15h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span data-download-label>Memeriksa Rilis APK…</span>
+            </button>
+
+            <a class="btn-secondary-glass" href="#panduan-instalasi">
+              Lihat Panduan Instalasi
+            </a>
+          </div>
+
+          <!-- Dynamic status notice when unavailable or error -->
+          <div
+            id="heroReleaseAlert"
+            class="hero-release-alert"
+            role="status"
+            aria-live="polite"
+            hidden
+          ></div>
+
+          <!-- Dynamic Release Quick Meta (100% live from GitHub Releases API, zero invented numbers) -->
+          <dl class="hero-meta-strip" aria-label="Ringkasan rilis APK terbaru">
+            <div class="hero-meta-item">
+              <dd class="hero-meta-value" data-release-version>Memuat…</dd>
+              <dt class="hero-meta-label">Versi Rilis</dt>
+            </div>
+            <div class="hero-meta-divider" aria-hidden="true"></div>
+            <div class="hero-meta-item">
+              <dd class="hero-meta-value" data-release-size>—</dd>
+              <dt class="hero-meta-label">Ukuran APK</dt>
+            </div>
+            <div class="hero-meta-divider" aria-hidden="true"></div>
+            <div class="hero-meta-item">
+              <dd class="hero-meta-value" data-release-date>—</dd>
+              <dt class="hero-meta-label">Tanggal Publikasi</dt>
+            </div>
+          </dl>
+
+          <div class="hero-canopy-note">
+            <span class="note-dot" aria-hidden="true"></span>
+            <span class="note-text">Panorama Taman Nasional Bukit Tigapuluh · Animasi kanopi alam halus</span>
+            <button
+              type="button"
+              id="canopyMotionToggle"
+              class="btn-motion-toggle"
+              aria-label="Jeda animasi kanopi latar belakang"
+            >
+              Jeda
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Visual Stage (Lengkung Serambi Arch + Dual Real Android Mockups) -->
+        <div class="hero-stage" data-hero-mode="default">
+          <div class="arch-serambi" aria-hidden="true"></div>
+
+          <!-- Secondary tucked smartphone -->
+          <figure class="phone-mockup phone-secondary">
+            <div class="phone-screen-clip">
+              <img
+                id="heroPhoneSecondaryImg"
+                src="/download/assets/screenshots/android-detail-cuaca-peta.png"
+                alt="Tangkapan layar detail Kabupaten Bengkalis dengan cuaca aktual OpenWeather dan peta OpenStreetMap di Android"
+                width="440"
+                height="978"
+                decoding="async"
+              >
+            </div>
+          </figure>
+
+          <!-- Primary flagship smartphone -->
+          <figure class="phone-mockup phone-primary">
+            <span class="phone-punch-hole" aria-hidden="true"></span>
+            <div class="phone-screen-clip">
+              <img
+                id="heroPhonePrimaryImg"
+                src="/download/assets/screenshots/android-home.png"
+                alt="Tangkapan layar Beranda aplikasi Android Jelajah Riau menampilkan sorotan Istana Siak dan daftar wilayah"
+                width="440"
+                height="978"
+                fetchpriority="high"
+                decoding="async"
+              >
+            </div>
+          </figure>
+
+          <div class="hero-floating-badge">
+            <span class="badge-maroon-dot" aria-hidden="true"></span>
+            <span>12 Kab/Kota · 172 Kecamatan BIG</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full-width Gold Pucuk Rebung Frieze Divider -->
+    <div class="pucuk-rebung-frieze" aria-hidden="true"></div>
+
+    <!-- =====================================================================
+         3. SECTION 2 — 5 FITUR UTAMA & GALERI 5 SCREENSHOT ANDROID ASLI
+         ===================================================================== -->
+    <section class="section-ivory" id="fitur-utama" aria-labelledby="fitur-title">
+      <div class="container">
+        <div class="section-header-split">
+          <div class="section-title-stack">
+            <p class="overline-maroon">FITUR UTAMA APLIKASI ANDROID</p>
+            <h2 id="fitur-title" class="section-heading">
+              Lima Pengalaman Inti Menjelajahi Provinsi Riau
+            </h2>
+          </div>
+          <p class="section-lead">
+            Seluruh tampilan di bawah berasal langsung dari aplikasi Android Jelajah Riau yang terhubung dengan ekosistem web jelajahriau.web.id.
+          </p>
+        </div>
+
+        <!-- Asymmetric Editorial Spread -->
+        <div class="features-spread">
+          <!-- Left: Botanical Device Showcase Mat -->
+          <div class="features-visual-col">
+            <div class="botanical-mat">
+              <img
+                class="botanical-vignette-photo"
+                src="/assets/assets/images/dumai-bandar-bakau.jpg"
+                alt=""
+                aria-hidden="true"
+                width="496"
+                height="190"
+                loading="lazy"
+                decoding="async"
+              >
+              <div class="botanical-vignette-fade" aria-hidden="true"></div>
+
+              <figure class="mat-phone mat-phone-left">
+                <div class="mat-phone-clip">
+                  <img
+                    src="/download/assets/screenshots/android-kecamatan-explorer.png"
+                    alt="Tangkapan layar Kecamatan Explorer Kota Dumai pada aplikasi Android Jelajah Riau"
+                    width="440"
+                    height="978"
+                    loading="lazy"
+                    decoding="async"
+                  >
+                </div>
+              </figure>
+
+              <figure class="mat-phone mat-phone-right">
+                <div class="mat-phone-clip">
+                  <img
+                    src="/download/assets/screenshots/android-favorit.png"
+                    alt="Tangkapan layar daftar Favorit tersimpan pada aplikasi Android Jelajah Riau"
+                    width="440"
+                    height="978"
+                    loading="lazy"
+                    decoding="async"
+                  >
+                </div>
+              </figure>
+            </div>
+
+            <!-- Interactive Hero Preview Switcher -->
+            <div class="preview-switcher" role="group" aria-label="Pengalih tampilan pratinjau di Hero">
+              <button
+                type="button"
+                id="heroModeDefaultBtn"
+                class="switcher-pill is-active"
+                aria-pressed="true"
+              >
+                Tampil: Beranda &amp; Cuaca
+              </button>
+              <button
+                type="button"
+                id="heroModeMapBtn"
+                class="switcher-pill"
+                aria-pressed="false"
+              >
+                Lihat Mode Peta 172 di Hero →
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Open Hairline Editorial Ledger (01–05) -->
+          <ol class="features-ledger">
+            <li class="ledger-item">
+              <span class="ledger-num" aria-hidden="true">01</span>
+              <div class="ledger-body">
+                <h3 class="ledger-title">Jelajah Kabupaten/Kota</h3>
+                <p class="ledger-desc">
+                  Telusuri 12 kabupaten dan kota Provinsi Riau yang tersusun dalam 3 koridor geografis (Pesisir, Sungai, Hulu) lengkap dengan pencarian langsung dan narasi budaya.
+                </p>
+              </div>
+            </li>
+            <li class="ledger-item">
+              <span class="ledger-num" aria-hidden="true">02</span>
+              <div class="ledger-body">
+                <h3 class="ledger-title">Informasi Kecamatan</h3>
+                <p class="ledger-desc">
+                  Eksplorasi 172 kecamatan resmi Badan Informasi Geospasial (BIG) beserta kode wilayah Kemendagri, luas wilayah, serta navigasi dua arah antara daftar dan Kecamatan Explorer.
+                </p>
+              </div>
+            </li>
+            <li class="ledger-item">
+              <span class="ledger-num" aria-hidden="true">03</span>
+              <div class="ledger-body">
+                <h3 class="ledger-title">Peta Interaktif &amp; Cuaca Aktual</h3>
+                <p class="ledger-desc">
+                  Peta OpenStreetMap berklaster dengan kontrol zoom, recenter, pintasan rute Google Maps, serta prakiraan cuaca aktual OpenWeather berbasis koordinat wilayah Riau.
+                </p>
+              </div>
+            </li>
+            <li class="ledger-item">
+              <span class="ledger-num" aria-hidden="true">04</span>
+              <div class="ledger-body">
+                <h3 class="ledger-title">Favorit Offline-First</h3>
+                <p class="ledger-desc">
+                  Simpan kabupaten dan kota favorit secara lokal di perangkat agar tetap dapat dibuka tanpa internet dan tersinkronisasi otomatis ke akun Anda.
+                </p>
+              </div>
+            </li>
+            <li class="ledger-item">
+              <span class="ledger-num" aria-hidden="true">05</span>
+              <div class="ledger-body">
+                <h3 class="ledger-title">Profil &amp; Sesi Aman</h3>
+                <p class="ledger-desc">
+                  Dukungan masuk menggunakan Email terverifikasi maupun Google, ubah nama tampilan profil secara instan, serta penyimpanan sesi terenkripsi di perangkat.
+                </p>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <!-- Editorial Hairline Rule -->
+        <hr class="editorial-divider">
+
+        <!-- 5-Screen Authentic Android Gallery -->
+        <div id="galeri-android" class="gallery-block">
+          <div class="section-header-split gallery-header">
+            <div class="section-title-stack">
+              <p class="overline-emerald">GALERI PRATINJAU AKTUAL · 5 LAYAR ANDROID ASLI</p>
+              <h3 class="gallery-heading">Tampilan Asli Jelajah Riau di Perangkat Android</h3>
+            </div>
+            <p class="gallery-lead">
+              Diambil langsung dari build rilis Android Jelajah Riau mencakup Beranda, Kecamatan BIG, Peta &amp; Cuaca, Favorit, dan Profil. Klik layar untuk memperbesar.
+            </p>
+          </div>
+
+          <div class="gallery-grid">
+            <article class="gallery-card">
+              <button
+                type="button"
+                class="gallery-trigger"
+                data-lightbox-src="/download/assets/screenshots/android-home.png"
+                data-lightbox-title="01 · Beranda Jelajah — 12 Kabupaten &amp; Kota"
+                data-lightbox-caption="Tampilan utama aplikasi Android menampilkan sorotan Istana Siak, Kuantan Singingi, Bengkalis, Pekanbaru, dan pencarian langsung."
+              >
+                <span class="gallery-bezel">
+                  <img
+                    src="/download/assets/screenshots/android-home.png"
+                    alt="Screenshot Android Beranda Jelajah Riau menampilkan 12 kabupaten dan kota"
+                    width="440"
+                    height="978"
+                    loading="lazy"
+                    decoding="async"
+                  >
+                </span>
+                <span class="gallery-meta">
+                  <span class="gallery-tag is-maroon">01 · BERANDA JELAJAH</span>
+                  <span class="gallery-card-title">12 Kabupaten &amp; Kota</span>
+                  <span class="gallery-card-sub">Sorotan budaya, 3 koridor Riau &amp; pencarian langsung.</span>
+                </span>
+              </button>
+            </article>
+
+            <article class="gallery-card">
+              <button
+                type="button"
+                class="gallery-trigger"
+                data-lightbox-src="/download/assets/screenshots/android-kecamatan-detail.png"
+                data-lightbox-title="02 · Kecamatan BIG — 172 Kecamatan Resmi"
+                data-lightbox-caption="Lembar detail Kecamatan Bukit Kapur (kode Kemendagri 14.72.03), luas wilayah BIG, dan titik Kantor Camat terverifikasi."
+              >
+                <span class="gallery-bezel">
+                  <img
+                    src="/download/assets/screenshots/android-kecamatan-detail.png"
+                    alt="Screenshot Android detail Kecamatan Bukit Kapur dengan kode wilayah 14.72.03 dan peta BIG"
+                    width="440"
+                    height="978"
+                    loading="lazy"
+                    decoding="async"
+                  >
+                </span>
+                <span class="gallery-meta">
+                  <span class="gallery-tag is-emerald">02 · KECAMATAN BIG</span>
+                  <span class="gallery-card-title">172 Kecamatan Resmi</span>
+                  <span class="gallery-card-sub">Kode Kemendagri, luas wilayah &amp; titik Kantor Camat BIG.</span>
+                </span>
+              </button>
+            </article>
+
+            <article class="gallery-card">
+              <button
+                type="button"
+                class="gallery-trigger"
+                data-lightbox-src="/download/assets/screenshots/android-detail-cuaca-peta.png"
+                data-lightbox-title="03 · Peta &amp; Cuaca — OpenStreetMap &amp; Live OpenWeather"
+                data-lightbox-caption="Informasi cuaca aktual Kabupaten Bengkalis dari OpenWeather serta peta interaktif OpenStreetMap dan tombol Google Maps."
+              >
+                <span class="gallery-bezel">
+                  <img
+                    src="/download/assets/screenshots/android-detail-cuaca-peta.png"
+                    alt="Screenshot Android cuaca aktual OpenWeather dan peta interaktif OpenStreetMap Kabupaten Bengkalis"
+                    width="440"
+                    height="978"
+                    loading="lazy"
+                    decoding="async"
+                  >
+                </span>
+                <span class="gallery-meta">
+                  <span class="gallery-tag is-emerald">03 · PETA &amp; CUACA</span>
+                  <span class="gallery-card-title">OpenStreetMap &amp; Live</span>
+                  <span class="gallery-card-sub">Peta lokasi interaktif, rute Google Maps &amp; OpenWeather.</span>
+                </span>
+              </button>
+            </article>
+
+            <article class="gallery-card">
+              <button
+                type="button"
+                class="gallery-trigger"
+                data-lightbox-src="/download/assets/screenshots/android-favorit.png"
+                data-lightbox-title="04 · Favorit — Koleksi Wilayah Offline-First"
+                data-lightbox-caption="Daftar wilayah Riau tersimpan lokal di perangkat Android dan tersinkronisasi otomatis lintas perangkat."
+              >
+                <span class="gallery-bezel">
+                  <img
+                    src="/download/assets/screenshots/android-favorit.png"
+                    alt="Screenshot Android tab Favorit berisi daftar kabupaten tersimpan di perangkat"
+                    width="440"
+                    height="978"
+                    loading="lazy"
+                    decoding="async"
+                  >
+                </span>
+                <span class="gallery-meta">
+                  <span class="gallery-tag is-maroon">04 · FAVORIT</span>
+                  <span class="gallery-card-title">Koleksi Offline-First</span>
+                  <span class="gallery-card-sub">Simpan wilayah favorit lokal &amp; tersinkron ke akun.</span>
+                </span>
+              </button>
+            </article>
+
+            <article class="gallery-card">
+              <button
+                type="button"
+                class="gallery-trigger"
+                data-lightbox-src="/download/assets/screenshots/android-profil.png"
+                data-lightbox-title="05 · Profil &amp; Akun — Edit Nama &amp; Sesi Aman"
+                data-lightbox-caption="Halaman Profil akun Penjelajah Riau dengan tombol Edit Nama, notifikasi pembaruan, dan dialog konfirmasi keluar."
+              >
+                <span class="gallery-bezel">
+                  <img
+                    src="/download/assets/screenshots/android-profil.png"
+                    alt="Screenshot Android tab Profil menampilkan akun Penjelajah Riau dan notifikasi nama berhasil diperbarui"
+                    width="440"
+                    height="978"
+                    loading="lazy"
+                    decoding="async"
+                  >
+                </span>
+                <span class="gallery-meta">
+                  <span class="gallery-tag is-emerald">05 · PROFIL &amp; AKUN</span>
+                  <span class="gallery-card-title">Edit Nama &amp; Sesi Aman</span>
+                  <span class="gallery-card-sub">Email/Google OAuth, notifikasi pembaruan &amp; kontrol akun.</span>
+                </span>
+              </button>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         4. SECTION 3 — INFORMASI RILIS APK & UNDUH LANGSUNG (CANOPY BAND)
+         ===================================================================== -->
+    <section class="section-canopy-band" id="rilis-apk" aria-labelledby="rilis-title">
+      <div class="container release-band-grid">
+        <div class="release-band-copy">
+          <p class="overline-gold">UNDUHAN RESMI · TANPA PERLU MEMBUKA GITHUB</p>
+          <h2 id="rilis-title" class="release-band-heading">
+            Unduh APK Resmi Langsung dari Jelajah Riau
+          </h2>
+          <p class="release-band-desc">
+            Informasi versi, ukuran berkas, dan tautan unduhan APK pada halaman ini dimuat langsung dari rilis terbaru Jelajah Riau. Pengunjung dapat mengunduh paket instalasi Android langsung dari <strong>https://jelajahriau.web.id/download</strong> tanpa perlu membuka repositori kode.
+          </p>
+
+          <div class="release-band-actions">
+            <button
+              type="button"
+              class="btn-primary-chamfer"
+              id="bandDownloadBtn"
+              data-download-trigger
+              aria-busy="true"
+              disabled
+            >
+              <svg class="btn-icon" viewBox="0 0 18 18" width="18" height="18" aria-hidden="true" focusable="false">
+                <path d="M9 2v10m-4-4 4 4 4-4M3 15h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span data-download-label>Memeriksa Rilis APK…</span>
+            </button>
+
+            <button
+              type="button"
+              id="retryReleaseBtn"
+              class="btn-retry-band"
+              hidden
+            >
+              Muat Ulang Status Rilis
+            </button>
+          </div>
+
+          <p class="release-integrity-note" id="releaseIntegrityNote" aria-live="polite">
+            Memeriksa ketersediaan paket APK resmi dari server rilis…
+          </p>
+        </div>
+
+        <div class="release-spec-card" aria-label="Detail paket rilis APK terbaru">
+          <dl class="spec-grid">
+            <div class="spec-cell">
+              <dt class="spec-label">VERSI RILIS TERBARU</dt>
+              <dd class="spec-value" data-release-version>Memuat…</dd>
+              <dd class="spec-sub" data-release-name>Memeriksa rilis terbaru…</dd>
+            </div>
+            <div class="spec-cell">
+              <dt class="spec-label">UKURAN BERKAS APK</dt>
+              <dd class="spec-value" data-release-size>—</dd>
+              <dd class="spec-sub" data-release-filename>Menunggu data rilis</dd>
+            </div>
+          </dl>
+          <hr class="spec-divider">
+          <dl class="spec-grid">
+            <div class="spec-cell">
+              <dt class="spec-label">TANGGAL PUBLIKASI</dt>
+              <dd class="spec-value spec-value-md" data-release-date>—</dd>
+              <dd class="spec-sub">Diperbarui otomatis dari rilis resmi</dd>
+            </div>
+            <div class="spec-cell">
+              <dt class="spec-label">STATUS KETERSEDIAAN</dt>
+              <dd class="spec-value spec-value-gold" data-release-status>Memeriksa…</dd>
+              <dd class="spec-sub" data-release-digest>Halaman resmi jelajahriau.web.id/download</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         5. SECTION 4 — PANDUAN INSTALASI ANDROID & CHANGELOG DINAMIS
+         ===================================================================== -->
+    <section class="section-ivory" id="panduan-instalasi" aria-labelledby="panduan-title">
+      <div class="container guide-changelog-grid">
+        <!-- Left: 4-Step Android Installation Guide -->
+        <div class="guide-column">
+          <div class="section-title-stack">
+            <p class="overline-emerald">PANDUAN INSTALASI ANDROID (DIRECT APK)</p>
+            <h2 id="panduan-title" class="guide-heading">
+              Empat Langkah Mudah Memasang Aplikasi
+            </h2>
+            <p class="guide-lead">
+              Karena berkas APK diunduh langsung dari situs resmi jelajahriau.web.id/download, ikuti panduan izin pemasangan standar Android berikut:
+            </p>
+          </div>
+
+          <ol class="install-steps">
+            <li class="install-step-card">
+              <span class="step-circle" aria-hidden="true">1</span>
+              <div class="step-body">
+                <h3 class="step-title">Unduh Berkas APK dari Halaman Ini</h3>
+                <p class="step-desc">
+                  Ketuk tombol Download APK Android di atas melalui browser Chrome atau browser bawaan ponsel Anda hingga unduhan selesai sepenuhnya.
+                </p>
+              </div>
+            </li>
+            <li class="install-step-card">
+              <span class="step-circle" aria-hidden="true">2</span>
+              <div class="step-body">
+                <h3 class="step-title">Buka Berkas APK Hasil Unduhan</h3>
+                <p class="step-desc">
+                  Ketuk notifikasi unduhan selesai atau buka aplikasi Files / Pengelola Berkas lalu masuk ke folder <em>Download (Unduhan)</em>.
+                </p>
+              </div>
+            </li>
+            <li class="install-step-card">
+              <span class="step-circle" aria-hidden="true">3</span>
+              <div class="step-body">
+                <h3 class="step-title">Izinkan Pemasangan dari Sumber Browser</h3>
+                <p class="step-desc">
+                  Bila muncul peringatan keamanan, pilih <em>Setelan</em> lalu aktifkan opsi <strong>“Izinkan dari sumber ini”</strong> (<em>Install unknown apps</em>) untuk browser Anda.
+                </p>
+              </div>
+            </li>
+            <li class="install-step-card">
+              <span class="step-circle is-final" aria-hidden="true">4</span>
+              <div class="step-body">
+                <h3 class="step-title">Ketuk Pasang &amp; Mulai Menjelajah Riau</h3>
+                <p class="step-desc">
+                  Tekan <strong>Pasang (Install)</strong>, tunggu beberapa detik hingga selesai, lalu buka ikon <strong>Lancang Kuning — Jelajah Riau</strong> di layar utama Android Anda.
+                </p>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <!-- Right: Dynamic Changelog Archival Sheet -->
+        <aside class="changelog-sheet" id="changelog" aria-labelledby="changelog-title">
+          <div class="changelog-top-spine" aria-hidden="true"></div>
+          <div class="changelog-inner">
+            <div class="changelog-header">
+              <p class="overline-maroon">CHANGELOG · INFORMASI PEMBARUAN</p>
+              <h2 id="changelog-title" class="changelog-heading">Riwayat Pembaruan APK</h2>
+            </div>
+
+            <div id="changelogContent" class="changelog-dynamic" aria-live="polite">
+              <div class="changelog-state-box">
+                <p class="changelog-state-title">Memuat catatan rilis…</p>
+                <p class="changelog-state-desc">
+                  Mengambil versi terbaru dan daftar pembaruan dari rilis resmi Jelajah Riau.
+                </p>
+              </div>
+            </div>
+
+            <div class="web-companion-tip">
+              <p class="companion-title">AKSES LINTAS PLATFORM</p>
+              <p class="companion-desc">
+                Ingin langsung menjelajahi Riau tanpa instalasi? Aplikasi Web resmi selalu aktif di
+                <a class="companion-link" href="/">jelajahriau.web.id</a>
+                dengan akun dan daftar favorit yang sama.
+              </p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- =======================================================================
+       6. FOOTER JELAJAH RIAU
+       ======================================================================= -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <span class="footer-crest" aria-hidden="true">
+            <img
+              src="/assets/assets/images/splash-crest.png"
+              alt=""
+              width="32"
+              height="32"
+              decoding="async"
+            >
+          </span>
+          <div class="footer-identity">
+            <span class="footer-brand-name">Jelajah Riau</span>
+            <span class="footer-brand-tagline">Atlas Budaya &amp; Panduan Wilayah Provinsi Riau · Android &amp; Flutter Web</span>
+          </div>
+        </div>
+
+        <nav class="footer-nav" aria-label="Navigasi footer">
+          <a href="/">Beranda</a>
+          <a href="/kecamatan">Jelajah</a>
+          <a href="#fitur-utama">Tentang</a>
+          <a class="is-current" href="/download" aria-current="page">Download</a>
+        </nav>
+
+        <a class="footer-url" href="/download">https://jelajahriau.web.id/download</a>
+      </div>
+
+      <hr class="footer-rule">
+
+      <div class="footer-bottom">
+        <p class="footer-attribution">
+          Geodata: Badan Informasi Geospasial (BIG) · Peta: © OpenStreetMap contributors · Cuaca: OpenWeatherMap
+        </p>
+        <p class="footer-credit">@ardhycrjr24 · Anak Terubuk Dev</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =======================================================================
+       NATIVE <dialog> 1: KONFIRMASI UNDUH APK (REAL DIRECT DOWNLOAD LINK)
+       ======================================================================= -->
+  <dialog id="downloadModal" class="native-modal" closedby="any" aria-labelledby="downloadModalTitle">
+    <div class="modal-top-spine" aria-hidden="true"></div>
+    <div class="modal-body">
+      <div class="modal-header-row">
+        <div>
+          <p class="overline-emerald">UNDUHAN LANGSUNG ANDROID APK</p>
+          <h2 id="downloadModalTitle" class="modal-title">Siap Mengunduh Jelajah Riau</h2>
+        </div>
+        <button type="button" class="modal-close-btn" data-close-modal aria-label="Tutup dialog unduhan">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+            <path d="M4 4l8 8m0-8-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-file-summary">
+        <p class="modal-filename" id="modalApkFilename">—</p>
+        <p class="modal-file-meta" id="modalApkMeta">—</p>
+      </div>
+
+      <p class="modal-reminder" id="modalDownloadStatus" aria-live="polite">
+        Setelah unduhan selesai di browser, buka berkas APK dari folder Unduhan lalu izinkan pemasangan dari sumber browser Anda jika diminta Android.
+      </p>
+
+      <div class="modal-actions">
+        <a
+          id="modalRealDownloadLink"
+          class="btn-primary-chamfer modal-primary-link"
+          href="#"
+          rel="noopener noreferrer"
+          download
+          autofocus
+        >
+          Mulai Unduh APK Sekarang
+        </a>
+        <button type="button" class="btn-modal-secondary" data-close-modal>
+          Tutup
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- =======================================================================
+       NATIVE <dialog> 2: LIGHTBOX PRATINJAU SCREENSHOT ANDROID ASLI
+       ======================================================================= -->
+  <dialog id="lightboxModal" class="native-modal lightbox-modal" closedby="any" aria-labelledby="lightboxTitle">
+    <div class="modal-top-spine is-emerald" aria-hidden="true"></div>
+    <div class="lightbox-body">
+      <div class="modal-header-row">
+        <div>
+          <p class="overline-emerald">PRATINJAU SCREENSHOT ANDROID ASLI</p>
+          <h2 id="lightboxTitle" class="lightbox-title">Tampilan Aplikasi</h2>
+        </div>
+        <button type="button" class="modal-close-btn" data-close-lightbox aria-label="Tutup pratinjau gambar">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+            <path d="M4 4l8 8m0-8-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <figure class="lightbox-figure">
+        <div class="lightbox-phone-frame">
+          <img id="lightboxImg" alt="" width="440" height="978" decoding="async">
+        </div>
+        <figcaption id="lightboxCaption" class="lightbox-caption"></figcaption>
+      </figure>
+    </div>
+  </dialog>
+
+  <script type="module" src="/download/app.js"></script>
+</body>
+</html>
