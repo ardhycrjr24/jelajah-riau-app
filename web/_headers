@@ -11,6 +11,14 @@
 /download/index.html
   Cache-Control: no-cache, no-store, must-revalidate
 
+/download/release.json
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/download/releases/*.apk
+  Content-Type: application/vnd.android.package-archive
+  Content-Disposition: attachment
+  Cache-Control: public, max-age=86400
+
 /app/index.html
   Cache-Control: no-cache, no-store, must-revalidate
 

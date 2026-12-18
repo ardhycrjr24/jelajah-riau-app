@@ -1771,6 +1771,20 @@ dialog.native-modal::backdrop {
   background-color: var(--color-ivory-bg);
 }
 
+.modal-alt-abi {
+  margin: -6px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+.modal-alt-abi a {
+  color: var(--color-maroon);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 /* Lightbox modal */
 dialog.lightbox-modal {
   width: min(460px, calc(100vw - 32px));
