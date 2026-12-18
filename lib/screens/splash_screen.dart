@@ -4,6 +4,7 @@
 
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -69,6 +70,18 @@ class _SplashScreenState extends State<SplashScreen>
   void _startIntro() {
     if (!widget.waitForFirstFrame) {
       _beginAnimation();
+      return;
+    }
+
+    // Pada Flutter Web tidak ada native splash Android, dan
+    // `waitUntilFirstFrameRasterized` dapat tertunda bila font lokal/cache
+    // selesai dimuat sebelum frame pertama. Mulai intro segera sesudah frame
+    // pertama selesai di-layout pada Web.
+    if (kIsWeb) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _beginAnimation();
+      });
       return;
     }
 

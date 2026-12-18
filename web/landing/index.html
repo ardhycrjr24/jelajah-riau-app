@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#174C3C">
+  <meta
+    name="description"
+    content="Jelajah Riau — Atlas budaya dan panduan wilayah 12 kabupaten/kota serta 172 kecamatan resmi Provinsi Riau dengan peta interaktif OpenStreetMap dan cuaca aktual OpenWeather. Tersedia di Web dan Android."
+  >
+  <title>Jelajah Riau — Atlas Alam &amp; Budaya Provinsi Riau</title>
+
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/icons/Icon-192.png">
+  <link rel="canonical" href="https://jelajahriau.web.id/">
+
+  <!-- Pinned Three.js module with Subresource Integrity (loaded lazily by canopy-scene.js) -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"
+    },
+    "integrity": {
+      "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js": "sha384-IDC7sAMAIMB/TZ6dgKKPPAKZ2bXXXP8+FBMBC8cU319eBhKITx+PaalhfDkDNH28"
+    }
+  }
+  </script>
+
+  <link rel="stylesheet" href="/landing.css">
+</head>
+<body>
+  <a class="skip-link" href="#konten-utama">Langsung ke konten utama</a>
+
+  <!-- =======================================================================
+       1. NAVIGATION BAR
+       ======================================================================= -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="Beranda Jelajah Riau">
+        <span class="brand-crest" aria-hidden="true">
+          <img
+            src="/assets/assets/images/splash-crest.png"
+            alt=""
+            width="32"
+            height="32"
+            decoding="async"
+          >
+        </span>
+        <span class="brand-copy">
+          <span class="brand-name">Jelajah Riau</span>
+          <span class="brand-sub">ATLAS BUDAYA · PROVINSI RIAU</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Navigasi utama">
+        <ul class="nav-list">
+          <li><a class="nav-link is-active" href="/" aria-current="page">Beranda</a></li>
+          <li><a class="nav-link" href="/app/kecamatan">Jelajah</a></li>
+          <li><a class="nav-link" href="#tentang-atlas">Tentang</a></li>
+          <li><a class="nav-link" href="/download">Download</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <a class="btn-nav-ghost" href="/download">Download Android</a>
+        <a class="btn-nav-primary" href="/app">Jelajahi Web</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="konten-utama">
+    <!-- =====================================================================
+         2. HERO — NATURE EXPERIENCE PANORAMA (BUKIT TIGAPULUH + THREE.JS)
+         ===================================================================== -->
+    <section class="hero" id="hero-canopy" aria-labelledby="hero-title">
+      <div class="hero-media" aria-hidden="true">
+        <img
+          class="hero-bg-photo"
+          src="/assets/assets/images/indragiri-hulu-bukit-tiga-puluh.jpg"
+          alt=""
+          width="1440"
+          height="960"
+          fetchpriority="high"
+          decoding="async"
+        >
+        <div class="hero-scrim"></div>
+
+        <!-- Static botanical vector canopy fallback (always crisp, zero WebGL required) -->
+        <svg
+          class="hero-canopy-svg"
+          viewBox="0 0 1440 748"
+          preserveAspectRatio="xMidYMid slice"
+          focusable="false"
+        >
+          <path
+            class="canopy-layer canopy-mist"
+            d="M0 652 Q320 562 700 627 T1440 602 L1440 752 L0 752 Z"
+            fill="#164A39"
+            fill-opacity="0.42"
+          />
+          <path
+            class="canopy-layer canopy-left"
+            d="M-20 440 C70 465 120 525 105 600 C145 620 165 685 110 760 L-20 760 Z"
+            fill="#071C15"
+            fill-opacity="0.62"
+          />
+          <path
+            class="canopy-layer canopy-frond-top"
+            d="M1460 -12 C1360 8 1275 50 1212 120 C1285 90 1360 84 1430 100 C1345 132 1272 180 1224 248 C1315 203 1388 178 1460 174 Z"
+            fill="#1D5C47"
+            fill-opacity="0.54"
+            stroke="#D6A84B"
+            stroke-opacity="0.28"
+            stroke-width="1"
+          />
+          <path
+            class="canopy-layer canopy-frond-bottom"
+            d="M1460 756 L1460 552 C1385 584 1332 628 1290 680 C1262 634 1218 598 1154 580 C1194 644 1210 698 1212 756 Z"
+            fill="#09251C"
+            fill-opacity="0.80"
+            stroke="#D6A84B"
+            stroke-opacity="0.22"
+            stroke-width="1"
+          />
+          <circle class="canopy-dew dew-1" cx="816" cy="132" r="5" fill="#D6A84B" fill-opacity="0.68" />
+          <circle class="canopy-dew dew-2" cx="1266" cy="214" r="3" fill="#E5EFE9" fill-opacity="0.62" />
+          <circle class="canopy-dew dew-3" cx="752" cy="528" r="4" fill="#D6A84B" fill-opacity="0.56" />
+        </svg>
+
+        <!-- Lazy-initialized lightweight Three.js Ambient Canopy canvas -->
+        <canvas id="canopyCanvas" class="hero-three-canvas"></canvas>
+      </div>
+
+      <div class="container hero-grid">
+        <!-- Left Copy Column -->
+        <div class="hero-copy">
+          <div class="hero-eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            <span>ATLAS DIGITAL · BUMI LANCANG KUNING</span>
+          </div>
+
+          <h1 id="hero-title" class="hero-headline">
+            Jelajahi Warisan Alam &amp; Budaya Provinsi Riau
+          </h1>
+
+          <p class="hero-description">
+            Panduan interaktif 12 kabupaten dan kota serta 172 kecamatan resmi Provinsi Riau. Dilengkapi peta OpenStreetMap, cuaca aktual OpenWeather, fotografi terkurasi, serta koleksi favorit yang tersinkronisasi antara Web dan Android.
+          </p>
+
+          <div class="hero-cta-row">
+            <a class="btn-primary-chamfer" id="heroWebCta" href="/app">
+              <span>Jelajahi Web</span>
+              <svg class="btn-icon" viewBox="0 0 18 18" width="18" height="18" aria-hidden="true" focusable="false">
+                <path d="M3.5 9h11m-4.5-4.5L14.5 9 10 13.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+
+            <a class="btn-secondary-glass" id="heroAndroidCta" href="/download">
+              <svg class="btn-icon" viewBox="0 0 18 18" width="18" height="18" aria-hidden="true" focusable="false">
+                <path d="M9 2v10m-4-4 4 4 4-4M3 15h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Download Android</span>
+            </a>
+          </div>
+
+          <!-- Authentic Atlas Dataset Metrics (100% factual from app dataset) -->
+          <dl class="hero-meta-strip" aria-label="Cakupan data resmi Jelajah Riau">
+            <div class="hero-meta-item">
+              <dd class="hero-meta-value">12</dd>
+              <dt class="hero-meta-label">Kabupaten &amp; Kota</dt>
+            </div>
+            <div class="hero-meta-divider" aria-hidden="true"></div>
+            <div class="hero-meta-item">
+              <dd class="hero-meta-value">172</dd>
+              <dt class="hero-meta-label">Kecamatan Resmi BIG</dt>
+            </div>
+            <div class="hero-meta-divider" aria-hidden="true"></div>
+            <div class="hero-meta-item">
+              <dd class="hero-meta-value">Web &amp; Android</dd>
+              <dt class="hero-meta-label">Sinkronisasi Lintas Platform</dt>
+            </div>
+          </dl>
+
+          <div class="hero-canopy-note">
+            <span class="note-dot" aria-hidden="true"></span>
+            <span class="note-text">Panorama Taman Nasional Bukit Tigapuluh · Animasi kanopi alam halus</span>
+            <button
+              type="button"
+              id="canopyMotionToggle"
+              class="btn-motion-toggle"
+              aria-label="Jeda animasi kanopi latar belakang"
+            >
+              Jeda
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Visual Stage (Lengkung Serambi Arch + Authentic Riau Heritage & App Preview) -->
+        <div class="hero-stage">
+          <div class="arch-serambi" aria-hidden="true"></div>
+
+          <!-- Heritage arch portrait behind app preview -->
+          <figure class="heritage-arch-card">
+            <img
+              src="/assets/assets/images/siak-istana-sri-indrapura.jpg"
+              alt="Istana Siak Sri Indrapura, ikon sejarah Kesultanan Siak di Provinsi Riau"
+              width="368"
+              height="488"
+              fetchpriority="high"
+              decoding="async"
+            >
+            <figcaption class="heritage-arch-caption">
+              <span class="heritage-caption-eyebrow">PUSAT KESULTANAN</span>
+              <span class="heritage-caption-title">Istana Siak Sri Indrapura</span>
+            </figcaption>
+          </figure>
+
+          <!-- Foreground authentic app mockup peeking cleanly on the left -->
+          <figure class="hero-phone-peek">
+            <div class="hero-phone-clip">
+              <img
+                src="/download/assets/screenshots/android-home.png"
+                alt="Pratinjau antarmuka aplikasi Jelajah Riau menampilkan sorotan wilayah dan koridor Provinsi Riau"
+                width="440"
+                height="978"
+                decoding="async"
+              >
+            </div>
+          </figure>
+
+          <div class="hero-floating-badge">
+            <span class="badge-maroon-dot" aria-hidden="true"></span>
+            <span>OpenStreetMap · BIG · OpenWeather</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full-width Gold Pucuk Rebung Frieze Divider -->
+    <div class="pucuk-rebung-frieze" aria-hidden="true"></div>
+
+    <!-- =====================================================================
+         3. SECTION 2 — TIGA KORIDOR GEOGRAFIS RIAU & PILAR ATLAS
+         ===================================================================== -->
+    <section class="section-ivory" id="tentang-atlas" aria-labelledby="corridors-title">
+      <div class="container">
+        <div class="section-header-split">
+          <div class="section-title-stack">
+            <p class="overline-maroon">TIGA KORIDOR BUMI LANCANG KUNING</p>
+            <h2 id="corridors-title" class="section-heading">
+              Dua Belas Wilayah dalam Satu Atlas Budaya
+            </h2>
+          </div>
+          <p class="section-lead">
+            Dari pesisir Selat Malaka, aliran sungai bersejarah, hingga hutan hujan tropis di hulu—seluruh kabupaten dan kota Provinsi Riau tersaji terstruktur dan mudah dijelajahi.
+          </p>
+        </div>
+
+        <div class="corridor-grid">
+          <article class="corridor-card">
+            <div class="corridor-photo-wrap">
+              <img
+                src="/assets/assets/images/bengkalis-pantai-pesona-rupat.jpg"
+                alt="Pantai Pesona Pulau Rupat, Kabupaten Bengkalis pada Koridor Pesisir Riau"
+                width="480"
+                height="320"
+                loading="lazy"
+                decoding="async"
+              >
+              <span class="corridor-chip">KORIDOR PESISIR</span>
+            </div>
+            <div class="corridor-body">
+              <h3 class="corridor-title">Pesisir &amp; Selat Malaka</h3>
+              <p class="corridor-desc">
+                Kawasan maritim, pulau-pulau pesisir, dan jalur dagang Melayu yang kaya tradisi bahari serta ekosistem mangrove.
+              </p>
+              <p class="corridor-regions">
+                Bengkalis · Kota Dumai · Rokan Hilir · Kepulauan Meranti
+              </p>
+            </div>
+          </article>
+
+          <article class="corridor-card">
+            <div class="corridor-photo-wrap">
+              <img
+                src="/assets/assets/images/siak-istana-sri-indrapura.jpg"
+                alt="Istana Siak Sri Indrapura pada Koridor Sungai dan Kesultanan Provinsi Riau"
+                width="480"
+                height="320"
+                loading="lazy"
+                decoding="async"
+              >
+              <span class="corridor-chip">KORIDOR SUNGAI</span>
+            </div>
+            <div class="corridor-body">
+              <h3 class="corridor-title">Sungai &amp; Kesultanan</h3>
+              <p class="corridor-desc">
+                Jantung peradaban Melayu sepanjang Sungai Siak, Kampar, dan Indragiri—memadukan sejarah kesultanan dan pusat provinsi.
+              </p>
+              <p class="corridor-regions">
+                Kota Pekanbaru · Siak · Pelalawan · Indragiri Hilir
+              </p>
+            </div>
+          </article>
+
+          <article class="corridor-card">
+            <div class="corridor-photo-wrap">
+              <img
+                src="/assets/assets/images/kuantan-singingi-pacu-jalur.jpg"
+                alt="Tradisi Pacu Jalur di Sungai Kuantan pada Koridor Hulu Provinsi Riau"
+                width="480"
+                height="320"
+                loading="lazy"
+                decoding="async"
+              >
+              <span class="corridor-chip">KORIDOR HULU</span>
+            </div>
+            <div class="corridor-body">
+              <h3 class="corridor-title">Hulu &amp; Rimba Tropis</h3>
+              <p class="corridor-desc">
+                Bentang perbukitan, taman nasional Bukit Tigapuluh, situs sejarah Muara Takus, hingga tradisi Pacu Jalur.
+              </p>
+              <p class="corridor-regions">
+                Kampar · Rokan Hulu · Kuantan Singingi · Indragiri Hulu
+              </p>
+            </div>
+          </article>
+        </div>
+
+        <hr class="editorial-divider">
+
+        <!-- 4 Core Atlas Pillars -->
+        <div class="pillars-block">
+          <div class="section-header-split pillars-header">
+            <div class="section-title-stack">
+              <p class="overline-emerald">KEMAMPUAN ATLAS INTERAKTIF</p>
+              <h2 class="pillars-heading">Dirancang untuk Eksplorasi Nyata, Bukan Sekadar Katalog</h2>
+            </div>
+            <a class="inline-atlas-link" href="/app/kecamatan">
+              Buka Kecamatan Explorer (172 Wilayah) →
+            </a>
+          </div>
+
+          <ol class="pillars-grid">
+            <li class="pillar-item">
+              <span class="pillar-num" aria-hidden="true">01</span>
+              <h3 class="pillar-title">Direktori 12 Kabupaten &amp; Kota</h3>
+              <p class="pillar-desc">
+                Pencarian cepat, penyaringan 3 koridor geografis, monograf sejarah, dan tautan rujukan resmi setiap wilayah.
+              </p>
+            </li>
+            <li class="pillar-item">
+              <span class="pillar-num" aria-hidden="true">02</span>
+              <h3 class="pillar-title">172 Kecamatan Resmi BIG</h3>
+              <p class="pillar-desc">
+                Dataset geospasial Badan Informasi Geospasial &amp; Kemendagri lengkap dengan kode wilayah, luas, dan titik Kantor Camat.
+              </p>
+            </li>
+            <li class="pillar-item">
+              <span class="pillar-num" aria-hidden="true">03</span>
+              <h3 class="pillar-title">Peta &amp; Cuaca Aktual</h3>
+              <p class="pillar-desc">
+                Peta OpenStreetMap berklaster, pintasan navigasi Google Maps, serta cuaca OpenWeather tervalidasi poligon Provinsi Riau.
+              </p>
+            </li>
+            <li class="pillar-item">
+              <span class="pillar-num" aria-hidden="true">04</span>
+              <h3 class="pillar-title">Akun &amp; Favorit Tersinkron</h3>
+              <p class="pillar-desc">
+                Masuk dengan Email terverifikasi atau Google untuk menyimpan daftar wilayah favorit secara konsisten di Web maupun Android.
+              </p>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         4. SECTION 3 — DUA PINTU AKSES: WEB (/app) & ANDROID (/download)
+         ===================================================================== -->
+    <section class="section-canopy-band" id="akses-platform" aria-labelledby="platform-title">
+      <div class="container platform-grid">
+        <div class="platform-copy">
+          <p class="overline-gold">TERSEDIA DI WEB &amp; ANDROID</p>
+          <h2 id="platform-title" class="platform-heading">
+            Mulai Menjelajah di Browser atau Ponsel Android
+          </h2>
+          <p class="platform-desc">
+            Gunakan aplikasi Web interaktif secara langsung dari browser tanpa instalasi, atau unduh paket Android resmi dari halaman Download untuk akses nyaman di genggaman Anda.
+          </p>
+          <div class="platform-actions">
+            <a class="btn-primary-chamfer" href="/app">
+              <span>Jelajahi Web</span>
+              <svg class="btn-icon" viewBox="0 0 18 18" width="18" height="18" aria-hidden="true" focusable="false">
+                <path d="M3.5 9h11m-4.5-4.5L14.5 9 10 13.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+            <a class="btn-secondary-glass" href="/download">Download Android</a>
+          </div>
+        </div>
+
+        <div class="platform-cards">
+          <article class="platform-card">
+            <p class="platform-card-eyebrow">APLIKASI WEB · /APP</p>
+            <h3 class="platform-card-title">Jelajah Riau Web</h3>
+            <p class="platform-card-desc">
+              Antarmuka responsif Desktop, Tablet, dan Mobile dengan autentikasi Email/Google, peta 172 kecamatan, cuaca aktual, dan sinkronisasi favorit cloud.
+            </p>
+            <a class="platform-card-link" href="/app">Buka Aplikasi Web →</a>
+          </article>
+
+          <article class="platform-card">
+            <p class="platform-card-eyebrow">APLIKASI ANDROID · /DOWNLOAD</p>
+            <h3 class="platform-card-title">Jelajah Riau Android</h3>
+            <p class="platform-card-desc">
+              Dirancang khusus untuk ponsel Android dengan penyimpanan favorit SQLite offline-first, pratinjau galeri asli, panduan instalasi, dan riwayat pembaruan APK.
+            </p>
+            <a class="platform-card-link" href="/download">Ke Halaman Download APK →</a>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =======================================================================
+       5. FOOTER — DEEP CANOPY
+       ======================================================================= -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <span class="footer-crest" aria-hidden="true">
+            <img
+              src="/assets/assets/images/splash-crest.png"
+              alt=""
+              width="32"
+              height="32"
+              decoding="async"
+            >
+          </span>
+          <div class="footer-identity">
+            <span class="footer-brand-name">Jelajah Riau</span>
+            <span class="footer-brand-tagline">Atlas Budaya &amp; Panduan Wilayah Provinsi Riau · Android &amp; Flutter Web</span>
+          </div>
+        </div>
+
+        <nav class="footer-nav" aria-label="Navigasi footer">
+          <a class="is-current" href="/" aria-current="page">Beranda</a>
+          <a href="/app/kecamatan">Jelajah</a>
+          <a href="/app">Aplikasi Web</a>
+          <a href="/download">Download</a>
+        </nav>
+
+        <a class="footer-url" href="/">https://jelajahriau.web.id</a>
+      </div>
+
+      <hr class="footer-rule">
+
+      <div class="footer-bottom">
+        <p class="footer-attribution">
+          Geodata: Badan Informasi Geospasial (BIG) · Peta: © OpenStreetMap contributors · Cuaca: OpenWeatherMap
+        </p>
+        <p class="footer-credit">@ardhycrjr24 · Anak Terubuk Dev</p>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/landing.js"></script>
+</body>
+</html>
