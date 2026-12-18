@@ -34,6 +34,18 @@
 
 Seluruh tangkapan layar di bawah ini diambil langsung dari aplikasi aktual Jelajah Riau yang berjalan pada Flutter Web (Desktop, Tablet, Mobile) dan Android Emulator (Android 16 / API 36), tanpa menggunakan mockup atau manipulasi visual.
 
+### Landing Page — Web Public
+
+![Landing Page Publik Jelajah Riau](docs/screenshots/landing/landing-page-desktop.png)
+
+Landing Page publik Jelajah Riau, sebagai pintu masuk utama untuk mengenal destinasi, budaya, dan wilayah Provinsi Riau.
+
+**Rute Utama Website:**
+
+- `/` — Landing Page publik.
+- `/app/` — Aplikasi utama Flutter Web.
+- `/download/` — Download aplikasi Android.
+
 ### 1. Web Desktop (`1440×900`)
 
 <table>
