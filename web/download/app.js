@@ -713,7 +713,8 @@ function initDownloadModal() {
         `Dipublikasikan ${activeRelease.publishedDate}`,
       ];
       if (activeRelease.digest) {
-        metaLines.push(`SHA-256: ${activeRelease.digest}`);
+        const cleanDigest = activeRelease.digest.replace(/^sha256:/i, '');
+        metaLines.push(`SHA-256: ${cleanDigest}`);
       }
       metaEl.textContent = metaLines.join('\n');
 
