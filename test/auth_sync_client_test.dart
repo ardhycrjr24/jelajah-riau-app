@@ -1234,4 +1234,677 @@ void main() {
       },
     );
   });
+
+  group('Regression — Android Session Restoration (Better Auth 1.7.30 Contract)', () {
+    test(
+      'AuthSession.isSignedBearerToken membedakan signed token (<raw>.<sig>) dari raw token unsigned',
+      () {
+        expect(
+          AuthSession.isSignedBearerToken('rawToken123.hmacSigABC_99'),
+          isTrue,
+        );
+        expect(
+          AuthSession.isSignedBearerToken('rawToken123.sig%2Babc%2Fdef%3D'),
+          isTrue,
+        );
+        expect(AuthSession.isSignedBearerToken('rawTokenUnsignedOnly'), isFalse);
+        expect(AuthSession.isSignedBearerToken(''), isFalse);
+        expect(AuthSession.isSignedBearerToken('.onlySig'), isFalse);
+        expect(AuthSession.isSignedBearerToken('onlyRaw.'), isFalse);
+        expect(AuthSession.isSignedBearerToken('a.b.c'), isFalse);
+        expect(AuthSession.isSignedBearerToken('raw token.sig'), isFalse);
+        expect(AuthSession.isSignedBearerToken('raw.sig\r\nX-Inject: 1'), isFalse);
+        expect(AuthSession.isSignedBearerToken('raw.sig\x00null'), isFalse);
+      },
+    );
+
+    test(
+      'checkSession mempertahankan signed bearer token lama saat GET /api/auth/get-session hanya mengirim unsigned body.session.token tanpa header set-auth-token',
+      () async {
+        const originalSigned = 'rawSessionTok001.hmacSigValid001';
+        const unsignedBodyToken = 'rawSessionTok001';
+
+        final client = MockClient((req) async {
+          expect(req.url.path, equals('/api/auth/get-session'));
+          expect(
+            req.headers['Authorization'],
+            equals('Bearer $originalSigned'),
+          );
+          // Respons AKTUAL Better Auth 1.7.30 dalam jendela < 24 jam (updateAge):
+          // TIDAK ada header `set-auth-token`, dan `session.token` pada body adalah raw unsigned token.
+          return http.Response(
+            jsonEncode({
+              'session': {
+                'id': 'sess_1',
+                'token': unsignedBodyToken,
+                'userId': 'u_1',
+                'expiresAt': '2026-12-31T00:00:00.000Z',
+              },
+              'user': {
+                'id': 'u_1',
+                'email': 'penjelajah@jelajahriau.web.id',
+                'name': 'Penjelajah Riau',
+                'emailVerified': true,
+              },
+            }),
+            200,
+          );
+        });
+
+        final auth = AuthService(
+          baseUrl: 'https://api.jelajahriau.web.id',
+          client: client,
+        );
+        final res = await auth.checkSession(bearerToken: originalSigned);
+
+        expect(res.status, equals(SessionCheckStatus.valid));
+        expect(res.session, isNotNull);
+        expect(res.session!.token, equals(originalSigned));
+        expect(res.session!.token, isNot(equals(unsignedBodyToken)));
+        expect(res.session!.email, equals('penjelajah@jelajahriau.web.id'));
+      },
+    );
+
+    test(
+      'checkSession menerima signed token baru dari header set-auth-token yang sah, namun menolak downgrade dari header unsigned',
+      () async {
+        const oldSigned = 'rawOld001.sigOld001';
+        const newSigned = 'rawNew002.sigNew002';
+
+        // 1. Server menerbitkan signed token baru melalui header `set-auth-token` (mis. sliding refresh > 24 jam)
+        final refreshClient = MockClient((req) async {
+          return http.Response(
+            jsonEncode({
+              'session': {'id': 'sess_2', 'token': 'rawNew002', 'userId': 'u_1'},
+              'user': {
+                'id': 'u_1',
+                'email': 'penjelajah@jelajahriau.web.id',
+                'name': 'Penjelajah Riau',
+                'emailVerified': true,
+              },
+            }),
+            200,
+            headers: const {'set-auth-token': newSigned},
+          );
+        });
+        final refreshed = await AuthService(
+          baseUrl: 'https://api.jelajahriau.web.id',
+          client: refreshClient,
+        ).checkSession(bearerToken: oldSigned);
+        expect(refreshed.status, equals(SessionCheckStatus.valid));
+        expect(refreshed.session!.token, equals(newSigned));
+
+        // 2. Defensif: jika header `set-auth-token` tidak bertanda tangan (tanpa '.'), pertahankan signed token lama
+        final malformedHeaderClient = MockClient((req) async {
+          return http.Response(
+            jsonEncode({
+              'session': {'id': 'sess_2', 'token': 'rawOld001', 'userId': 'u_1'},
+              'user': {
+                'id': 'u_1',
+                'email': 'penjelajah@jelajahriau.web.id',
+                'name': 'Penjelajah Riau',
+                'emailVerified': true,
+              },
+            }),
+            200,
+            headers: const {'set-auth-token': 'unsignedHeaderShouldBeIgnored'},
+          );
+        });
+        final guarded = await AuthService(
+          baseUrl: 'https://api.jelajahriau.web.id',
+          client: malformedHeaderClient,
+        ).checkSession(bearerToken: oldSigned);
+        expect(guarded.status, equals(SessionCheckStatus.valid));
+        expect(guarded.session!.token, equals(oldSigned));
+      },
+    );
+
+    test(
+      'checkSession mengembalikan invalidOrRevoked untuk sesi null / 401 / 403 dan unreachable untuk error jaringan / 503',
+      () async {
+        const oldSigned = 'rawOld999.sigOld999';
+
+        // 1. Respons HTTP 200 body `null` (kontrak aktual Better Auth saat sesi invalid/expired/unsigned)
+        final nullRes = await AuthService(
+          baseUrl: 'https://api.jelajahriau.web.id',
+          client: MockClient((_) async => http.Response('null', 200)),
+        ).checkSession(bearerToken: oldSigned);
+        expect(nullRes.status, equals(SessionCheckStatus.invalidOrRevoked));
+        expect(nullRes.session, isNull);
+
+        // 2. HTTP 401 & 403 -> invalidOrRevoked (token lama tidak dipertahankan)
+        for (final code in const [401, 403]) {
+          final errRes = await AuthService(
+            baseUrl: 'https://api.jelajahriau.web.id',
+            client: MockClient(
+              (_) async => http.Response('{"error":"Unauthorized"}', code),
+            ),
+          ).checkSession(bearerToken: oldSigned);
+          expect(errRes.status, equals(SessionCheckStatus.invalidOrRevoked));
+          expect(errRes.session, isNull);
+        }
+
+        // 3. Error jaringan & HTTP 503 -> unreachable (token tidak boleh terhapus)
+        final netErr = await AuthService(
+          baseUrl: 'https://api.jelajahriau.web.id',
+          client: MockClient((_) async => throw http.ClientException('Offline')),
+        ).checkSession(bearerToken: oldSigned);
+        expect(netErr.status, equals(SessionCheckStatus.unreachable));
+        expect(netErr.session, isNull);
+
+        final server503 = await AuthService(
+          baseUrl: 'https://api.jelajahriau.web.id',
+          client: MockClient((_) async => http.Response('Unavailable', 503)),
+        ).checkSession(bearerToken: oldSigned);
+        expect(server503.status, equals(SessionCheckStatus.unreachable));
+        expect(server503.session, isNull);
+
+        // 4. Respons HTTP 200 non-JSON (captive portal Wi-Fi) / kosong / user non-Map
+        // -> unreachable agar sesi lokal valid tidak terhapus secara keliru.
+        for (final badBody in const [
+          '',
+          '<!DOCTYPE html><html><body>Captive Portal WiFi</body></html>',
+          '{"user":"invalid_shape"}',
+        ]) {
+          final portalRes = await AuthService(
+            baseUrl: 'https://api.jelajahriau.web.id',
+            client: MockClient((_) async => http.Response(badBody, 200)),
+          ).checkSession(bearerToken: oldSigned);
+          expect(portalRes.status, equals(SessionCheckStatus.unreachable));
+          expect(portalRes.session, isNull);
+        }
+
+        // 5. Header Set-Auth-Token mixed-case dengan signature percent-encoded tetap diterima
+        const encodedSigned = 'rawNew003.sig%2Babc%2Fdef%3D';
+        final mixedCaseRes = await AuthService(
+          baseUrl: 'https://api.jelajahriau.web.id',
+          client: MockClient(
+            (_) async => http.Response(
+              jsonEncode({
+                'session': {'id': 'sess_3', 'token': 'rawNew003', 'userId': 'u_1'},
+                'user': {
+                  'id': 'u_1',
+                  'email': 'penjelajah@jelajahriau.web.id',
+                  'name': 'Penjelajah Riau',
+                  'emailVerified': true,
+                },
+              }),
+              200,
+              headers: const {'Set-Auth-Token': encodedSigned},
+            ),
+          ),
+        ).checkSession(bearerToken: oldSigned);
+        expect(mixedCaseRes.status, equals(SessionCheckStatus.valid));
+        expect(mixedCaseRes.session!.token, equals(encodedSigned));
+      },
+    );
+
+    testWidgets(
+      'Respons HTTP 200 HTML captive portal saat startup TIDAK menghapus signed token valid dari SessionStorage',
+      (tester) async {
+        final provider = FavoritProvider(storage: FakeFavoritStorage());
+        await provider.muat();
+        addTearDown(provider.dispose);
+
+        const validSigned = 'portal_valid.sig_keep_me';
+        final sessionStorage = FakeSessionStorage(
+          storedSession: const AuthSession(
+            token: validSigned,
+            userId: 'u_portal',
+            email: 'portal@jelajahriau.web.id',
+            displayName: 'Portal User',
+            emailVerified: true,
+          ),
+        );
+
+        final captivePortalClient = MockClient(
+          (_) async => http.Response(
+            '<!DOCTYPE html><html><body>Login WiFi Kampus</body></html>',
+            200,
+          ),
+        );
+
+        await tester.pumpWidget(
+          ChangeNotifierProvider<FavoritProvider>.value(
+            value: provider,
+            child: MaterialApp(
+              theme: AppTheme.lightTheme,
+              home: LoginScreen(
+                authService: AuthService(
+                  baseUrl: 'https://api.jelajahriau.web.id',
+                  client: captivePortalClient,
+                ),
+                sessionStorage: sessionStorage,
+                initialOAuthCallbackProvider: () async => null,
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pumpAndSettle();
+
+        expect(find.byType(LoginScreen), findsOneWidget);
+        expect(sessionStorage.storedSession?.token, equals(validSigned));
+        expect(sessionStorage.clearCount, equals(0));
+      },
+    );
+
+    testWidgets(
+      'Respons sesi null (HTTP 200 body null) pada LoginScreen membersihkan sesi lokal dan tetap di LoginScreen',
+      (tester) async {
+        final provider = FavoritProvider(storage: FakeFavoritStorage());
+        await provider.muat();
+        addTearDown(provider.dispose);
+
+        final sessionStorage = FakeSessionStorage(
+          storedSession: const AuthSession(
+            token: 'expired_tok.sig_expired',
+            userId: 'u_exp',
+            email: 'expired@jelajahriau.web.id',
+            displayName: 'Expired User',
+            emailVerified: true,
+          ),
+        );
+
+        final client = MockClient((req) async {
+          expect(req.url.path, equals('/api/auth/get-session'));
+          return http.Response('null', 200);
+        });
+
+        await tester.pumpWidget(
+          ChangeNotifierProvider<FavoritProvider>.value(
+            value: provider,
+            child: MaterialApp(
+              theme: AppTheme.lightTheme,
+              home: LoginScreen(
+                authService: AuthService(
+                  baseUrl: 'https://api.jelajahriau.web.id',
+                  client: client,
+                ),
+                sessionStorage: sessionStorage,
+                initialOAuthCallbackProvider: () async => null,
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pumpAndSettle();
+
+        expect(find.byType(LoginScreen), findsOneWidget);
+        expect(find.byType(HomeScreen), findsNothing);
+        expect(sessionStorage.storedSession, isNull);
+        expect(sessionStorage.clearCount, equals(1));
+      },
+    );
+
+    testWidgets(
+      'Error jaringan saat startup TIDAK menghapus signed token valid dari SessionStorage',
+      (tester) async {
+        final provider = FavoritProvider(storage: FakeFavoritStorage());
+        await provider.muat();
+        addTearDown(provider.dispose);
+
+        const validSigned = 'offline_valid.sig_keep_me';
+        final sessionStorage = FakeSessionStorage(
+          storedSession: const AuthSession(
+            token: validSigned,
+            userId: 'u_offline',
+            email: 'offline@jelajahriau.web.id',
+            displayName: 'Offline User',
+            emailVerified: true,
+          ),
+        );
+
+        final offlineClient = MockClient((_) async {
+          throw http.ClientException('Network unreachable');
+        });
+
+        await tester.pumpWidget(
+          ChangeNotifierProvider<FavoritProvider>.value(
+            value: provider,
+            child: MaterialApp(
+              theme: AppTheme.lightTheme,
+              home: LoginScreen(
+                authService: AuthService(
+                  baseUrl: 'https://api.jelajahriau.web.id',
+                  client: offlineClient,
+                ),
+                sessionStorage: sessionStorage,
+                initialOAuthCallbackProvider: () async => null,
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pumpAndSettle();
+
+        expect(find.byType(LoginScreen), findsOneWidget);
+        expect(sessionStorage.storedSession?.token, equals(validSigned));
+        expect(sessionStorage.clearCount, equals(0));
+      },
+    );
+
+    testWidgets(
+      'Login manual + Cold Restart #1 + Cold Restart #2 berurutan + Logout tetap lulus pada kontrak ketat Better Auth 1.7.30',
+      (tester) async {
+        const signedToken = 'rawEmailSession01.hmacSigEmail01';
+        const unsignedRaw = 'rawEmailSession01';
+        var serverSessionRevoked = false;
+        var getSessionCalls = 0;
+        var signOutCalls = 0;
+
+        final sessionStorage = FakeSessionStorage();
+        final favStorage = FakeFavoritStorage(initialIds: const {2});
+
+        // Mock ketat yang meniru perilaku AKTUAL Better Auth 1.7.30 + bearer({ requireSignature: true }):
+        // - Hanya menerima `Bearer <signedToken>`; menolak raw unsigned token (return null / 401).
+        // - `GET /api/auth/get-session` TIDAK mengirim header `set-auth-token` dan hanya mengirim unsigned `session.token` di body.
+        final strictClient = MockClient((req) async {
+          final auth = req.headers['Authorization'] ?? '';
+          final bearer =
+              auth.startsWith('Bearer ') ? auth.substring(7).trim() : '';
+          final validSigned = !serverSessionRevoked && bearer == signedToken;
+
+          if (req.url.path == '/api/auth/sign-in/email') {
+            return http.Response(
+              jsonEncode({
+                'token': unsignedRaw,
+                'user': {
+                  'id': 'u_email_1',
+                  'email': 'demo.manual@jelajahriau.web.id',
+                  'name': 'Penjelajah Manual',
+                  'emailVerified': true,
+                },
+              }),
+              200,
+              headers: const {'set-auth-token': signedToken},
+            );
+          }
+
+          if (req.url.path == '/api/auth/get-session') {
+            getSessionCalls++;
+            if (!validSigned) {
+              return http.Response('null', 200);
+            }
+            return http.Response(
+              jsonEncode({
+                'session': {
+                  'id': 's_email_1',
+                  'token': unsignedRaw,
+                  'userId': 'u_email_1',
+                },
+                'user': {
+                  'id': 'u_email_1',
+                  'email': 'demo.manual@jelajahriau.web.id',
+                  'name': 'Penjelajah Manual',
+                  'emailVerified': true,
+                },
+              }),
+              200,
+            );
+          }
+
+          if (req.url.path == '/api/auth/sign-out') {
+            expect(validSigned, isTrue);
+            signOutCalls++;
+            serverSessionRevoked = true;
+            return http.Response(jsonEncode({'success': true}), 200);
+          }
+
+          return http.Response('{}', 404);
+        });
+
+        final authService = AuthService(
+          baseUrl: 'https://api.jelajahriau.web.id',
+          client: strictClient,
+        );
+
+        final provider = FavoritProvider(storage: favStorage);
+        await provider.muat();
+        addTearDown(provider.dispose);
+
+        // 1. Login manual via LoginScreen
+        await tester.pumpWidget(
+          ChangeNotifierProvider<FavoritProvider>.value(
+            value: provider,
+            child: MaterialApp(
+              key: const ValueKey('boot_login'),
+              theme: AppTheme.lightTheme,
+              home: LoginScreen(
+                authService: authService,
+                sessionStorage: sessionStorage,
+                initialOAuthCallbackProvider: () async => null,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.enterText(
+          find.byKey(const Key('login_email_field')),
+          'demo.manual@jelajahriau.web.id',
+        );
+        await tester.enterText(
+          find.byKey(const Key('login_password_field')),
+          'sandiAman123',
+        );
+        await tester.ensureVisible(find.byKey(const Key('login_submit_btn')));
+        await tester.tap(find.byKey(const Key('login_submit_btn')));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(HomeScreen), findsOneWidget);
+        expect(sessionStorage.storedSession?.token, equals(signedToken));
+
+        // 2. Cold Restart #1 (mount ulang LoginScreen -> _pulihkanSesiTersimpan)
+        await tester.pumpWidget(
+          ChangeNotifierProvider<FavoritProvider>.value(
+            value: provider,
+            child: MaterialApp(
+              key: const ValueKey('cold_restart_1'),
+              theme: AppTheme.lightTheme,
+              home: LoginScreen(
+                authService: authService,
+                sessionStorage: sessionStorage,
+                initialOAuthCallbackProvider: () async => null,
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pumpAndSettle();
+
+        expect(getSessionCalls, equals(1));
+        expect(find.byType(HomeScreen), findsOneWidget);
+        expect(
+          tester.widget<HomeScreen>(find.byType(HomeScreen)).sessionToken,
+          equals(signedToken),
+        );
+        expect(sessionStorage.storedSession?.token, equals(signedToken));
+
+        // 3. Cold Restart #2 berurutan (wajib tetap lulus dan mempertahankan signed token!)
+        await tester.pumpWidget(
+          ChangeNotifierProvider<FavoritProvider>.value(
+            value: provider,
+            child: MaterialApp(
+              key: const ValueKey('cold_restart_2'),
+              theme: AppTheme.lightTheme,
+              home: LoginScreen(
+                authService: authService,
+                sessionStorage: sessionStorage,
+                initialOAuthCallbackProvider: () async => null,
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pumpAndSettle();
+
+        expect(getSessionCalls, equals(2));
+        expect(find.byType(HomeScreen), findsOneWidget);
+        expect(
+          tester.widget<HomeScreen>(find.byType(HomeScreen)).sessionToken,
+          equals(signedToken),
+        );
+        expect(sessionStorage.storedSession?.token, equals(signedToken));
+        expect(provider.ids, contains(2));
+
+        // 4. Logout pasca Cold Restart #2 tetap mengirim signed Bearer token & membersihkan storage
+        await tester.tap(find.text('Profil'));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.byKey(const Key('profil_keluar_btn')));
+        await tester.tap(find.byKey(const Key('profil_keluar_btn')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('logout_konfirmasi_btn')));
+        await tester.pumpAndSettle();
+
+        expect(signOutCalls, equals(1));
+        expect(sessionStorage.storedSession, isNull);
+        expect(sessionStorage.clearCount, equals(1));
+        expect(find.byType(LoginScreen), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'Google OAuth Android (OTT) + Cold Restart #1 + Cold Restart #2 berurutan tetap berhasil pada kontrak Better Auth 1.7.30',
+      (tester) async {
+        const signedOAuthToken = 'rawOAuthSession02.hmacSigOAuth02';
+        const unsignedOAuthRaw = 'rawOAuthSession02';
+        var getSessionCalls = 0;
+
+        final sessionStorage = FakeSessionStorage();
+        final provider = FavoritProvider(storage: FakeFavoritStorage());
+        await provider.muat();
+        addTearDown(provider.dispose);
+
+        final strictOAuthClient = MockClient((req) async {
+          final auth = req.headers['Authorization'] ?? '';
+          final bearer =
+              auth.startsWith('Bearer ') ? auth.substring(7).trim() : '';
+
+          if (req.url.path == '/api/auth/one-time-token/verify') {
+            return http.Response(
+              jsonEncode({
+                'session': {
+                  'id': 's_oauth_1',
+                  'token': unsignedOAuthRaw,
+                  'userId': 'u_oauth_1',
+                },
+                'user': {
+                  'id': 'u_oauth_1',
+                  'email': 'demo.oauth@jelajahriau.web.id',
+                  'name': 'Penjelajah Google',
+                  'emailVerified': true,
+                },
+              }),
+              200,
+              headers: const {'set-auth-token': signedOAuthToken},
+            );
+          }
+
+          if (req.url.path == '/api/auth/get-session') {
+            getSessionCalls++;
+            if (bearer != signedOAuthToken) {
+              return http.Response('null', 200);
+            }
+            // Tanpa header `set-auth-token`, hanya unsigned `session.token` di body
+            return http.Response(
+              jsonEncode({
+                'session': {
+                  'id': 's_oauth_1',
+                  'token': unsignedOAuthRaw,
+                  'userId': 'u_oauth_1',
+                },
+                'user': {
+                  'id': 'u_oauth_1',
+                  'email': 'demo.oauth@jelajahriau.web.id',
+                  'name': 'Penjelajah Google',
+                  'emailVerified': true,
+                },
+              }),
+              200,
+            );
+          }
+
+          return http.Response('{}', 200);
+        });
+
+        final authService = AuthService(
+          baseUrl: 'https://api.jelajahriau.web.id',
+          client: strictOAuthClient,
+        );
+
+        // 1. Callback OTT Google OAuth Android -> masuk HomeScreen dengan signed token
+        await tester.pumpWidget(
+          ChangeNotifierProvider<FavoritProvider>.value(
+            value: provider,
+            child: MaterialApp(
+              key: const ValueKey('oauth_initial'),
+              theme: AppTheme.lightTheme,
+              home: LoginScreen(
+                authService: authService,
+                sessionStorage: sessionStorage,
+                initialOAuthCallbackProvider: () async =>
+                    AndroidAuthCallbackBridge.parseCallbackUri(
+                  'jelajahriau://auth/callback?ott=ott_oauth_reval_123',
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pumpAndSettle();
+
+        expect(find.byType(HomeScreen), findsOneWidget);
+        expect(sessionStorage.storedSession?.token, equals(signedOAuthToken));
+
+        // 2. Cold Restart #1
+        await tester.pumpWidget(
+          ChangeNotifierProvider<FavoritProvider>.value(
+            value: provider,
+            child: MaterialApp(
+              key: const ValueKey('oauth_restart_1'),
+              theme: AppTheme.lightTheme,
+              home: LoginScreen(
+                authService: authService,
+                sessionStorage: sessionStorage,
+                initialOAuthCallbackProvider: () async => null,
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pumpAndSettle();
+
+        expect(getSessionCalls, equals(1));
+        expect(find.byType(HomeScreen), findsOneWidget);
+        expect(sessionStorage.storedSession?.token, equals(signedOAuthToken));
+
+        // 3. Cold Restart #2
+        await tester.pumpWidget(
+          ChangeNotifierProvider<FavoritProvider>.value(
+            value: provider,
+            child: MaterialApp(
+              key: const ValueKey('oauth_restart_2'),
+              theme: AppTheme.lightTheme,
+              home: LoginScreen(
+                authService: authService,
+                sessionStorage: sessionStorage,
+                initialOAuthCallbackProvider: () async => null,
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pumpAndSettle();
+
+        expect(getSessionCalls, equals(2));
+        expect(find.byType(HomeScreen), findsOneWidget);
+        expect(
+          tester.widget<HomeScreen>(find.byType(HomeScreen)).sessionToken,
+          equals(signedOAuthToken),
+        );
+        expect(sessionStorage.storedSession?.token, equals(signedOAuthToken));
+      },
+    );
+  });
 }

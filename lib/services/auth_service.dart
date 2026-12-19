@@ -35,7 +35,7 @@ class AuthSession {
     Map<String, String> headers = const <String, String>{},
   }) {
     final user = (json['user'] as Map<String, dynamic>?) ?? json;
-    final headerToken = _extractSetAuthToken(headers);
+    final headerToken = extractSetAuthToken(headers);
     final bodyToken = (json['token'] as String?) ??
         ((json['session'] as Map<String, dynamic>?)?['token'] as String?) ??
         '';
@@ -48,13 +48,29 @@ class AuthSession {
     );
   }
 
-  static String _extractSetAuthToken(Map<String, String> headers) {
+  /// Mengekstrak nilai header `set-auth-token` secara case-insensitive.
+  static String extractSetAuthToken(Map<String, String> headers) {
     for (final entry in headers.entries) {
       if (entry.key.toLowerCase() == 'set-auth-token') {
         return entry.value.trim();
       }
     }
     return '';
+  }
+
+  /// Memvalidasi apakah [token] memenuhi format signed bearer token Better Auth
+  /// (`<rawToken>.<hmacSignature>` — dua segmen non-kosong dipisahkan tepat satu
+  /// titik tanpa spasi atau karakter kontrol ASCII), sesuai kontrak plugin
+  /// `bearer({ requireSignature: true })`.
+  static bool isSignedBearerToken(String token) {
+    final trimmed = token.trim();
+    if (trimmed.isEmpty || trimmed.contains(RegExp(r'[\x00-\x20\x7F]'))) {
+      return false;
+    }
+    final dotIndex = trimmed.indexOf('.');
+    return dotIndex > 0 &&
+        dotIndex < trimmed.length - 1 &&
+        trimmed.indexOf('.', dotIndex + 1) == -1;
   }
 }
 
@@ -315,25 +331,50 @@ class AuthService {
       if (response.statusCode != 200) {
         return const SessionCheckResult(status: SessionCheckStatus.unreachable);
       }
-      final decoded = _tryDecodeMap(response.body);
-      if (decoded == null || decoded['user'] == null) {
+      final trimmedBody = response.body.trim();
+      if (trimmedBody == 'null') {
         return const SessionCheckResult(
           status: SessionCheckStatus.invalidOrRevoked,
         );
+      }
+      final decoded = _tryDecodeMap(trimmedBody);
+      if (decoded == null) {
+        // Respons HTTP 200 kosong/non-JSON (mis. captive portal Wi-Fi atau proxy
+        // rusak) tidak boleh menghapus signed token lokal yang masih sah.
+        return const SessionCheckResult(status: SessionCheckStatus.unreachable);
+      }
+      final rawUser = decoded['user'];
+      if (rawUser == null) {
+        return const SessionCheckResult(
+          status: SessionCheckStatus.invalidOrRevoked,
+        );
+      }
+      if (rawUser is! Map<String, dynamic>) {
+        return const SessionCheckResult(status: SessionCheckStatus.unreachable);
       }
       final parsed = AuthSession.fromResponse(
         json: decoded,
         headers: response.headers,
       );
-      final resolved = (parsed.token.isEmpty && cleanToken.isNotEmpty)
-          ? AuthSession(
-              token: cleanToken,
-              userId: parsed.userId,
-              email: parsed.email,
-              displayName: parsed.displayName,
-              emailVerified: parsed.emailVerified,
-            )
-          : parsed;
+      // Kontrak Better Auth 1.7.x (`bearer({ requireSignature: true })`):
+      // `GET /api/auth/get-session` dalam jendela `< updateAge` (24 jam) mengembalikan
+      // `body.session.token` mentah (unsigned) TANPA header `set-auth-token`.
+      // Hanya perbarui token jika server mengirim header `set-auth-token` bertanda tangan
+      // yang sah; jangan pernah menimpa signed bearer token lama dengan token body unsigned.
+      final refreshedHeaderToken = AuthSession.extractSetAuthToken(
+        response.headers,
+      );
+      final resolvedToken =
+          AuthSession.isSignedBearerToken(refreshedHeaderToken)
+              ? refreshedHeaderToken
+              : (cleanToken.isNotEmpty ? cleanToken : '');
+      final resolved = AuthSession(
+        token: resolvedToken,
+        userId: parsed.userId,
+        email: parsed.email,
+        displayName: parsed.displayName,
+        emailVerified: parsed.emailVerified,
+      );
       return SessionCheckResult(
         status: SessionCheckStatus.valid,
         session: resolved,
