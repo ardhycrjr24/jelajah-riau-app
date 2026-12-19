@@ -61,7 +61,7 @@ Prototype interaktif telah dihubungkan pada FigCraft (Flow `Stage 1 — Home Dis
 
 ## 4. Authentic Riau Photography & License Attribution (12/12 Regions Covered)
 
-Seluruh 12 kabupaten/kota memakai foto dokumentasi asli Riau yang terverifikasi pada [PHOTO_ASSET_CREDITS.md](file:///Users/ardhycrjr24/Documents/jelajah-riau-app/docs/design/v2.1/PHOTO_ASSET_CREDITS.md) (`assets/images/`):
+Seluruh 12 kabupaten/kota memakai foto dokumentasi asli Riau yang terverifikasi pada [PHOTO_ASSET_CREDITS.md](../v2.1/PHOTO_ASSET_CREDITS.md) (`assets/images/`):
 
 | ID | Wilayah | Ibu Kota | Foto Terverifikasi | Kredit Fotografer & Lisensi (Wajib di Detail) |
 | :-: | --- | --- | --- | --- |

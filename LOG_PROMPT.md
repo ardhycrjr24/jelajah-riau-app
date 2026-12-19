@@ -7,7 +7,7 @@ Catatan ini hanya merekam aktivitas nyata yang sudah dilakukan pada proyek ini.
 1. **Setup Plugin & MCP FigCraft**
    - Plugin **Dart and Flutter** dan **Mobbin** dipasang di Antigravity.
    - Verifikasi **FigCraft v0.20.0** (`/Applications/FigCraft.app`, Universal Binary `x86_64` + `arm64`) beserta CLI resmi bawaannya (`/Applications/FigCraft.app/Contents/MacOS/figcraft-cli`).
-   - Konfigurasi MCP resmi FigCraft dipasang di `~/.gemini/config/mcp_config.json` dengan root baca/tulis ke `/Users/ardhycrjr24/Documents/jelajah-riau-app` dan `/Users/ardhycrjr24/Documents/ArtCraft/Agents/FigCraft` (25 tools terdeteksi dan diuji pada canvas in-memory).
+   - Konfigurasi MCP resmi FigCraft dipasang di `~/.gemini/config/mcp_config.json` dengan root baca/tulis ke direktori proyek (`jelajah-riau-app`) dan direktori kerja FigCraft lokal (`<FIGCRAFT_WORKSPACE>`) (25 tools terdeteksi dan diuji pada canvas in-memory).
 2. **Audit & Pemasangan Skills Workspace**
    - Dipasang ke `.agents/skills/`: `figcraft-design` (`dnviti/artcraft-skills`, MIT) dan `ui-ux-pro-max` (`nextlevelbuilder/ui-ux-pro-max-skill`, MIT).
    - Tidak dipasang: `flutter-ui-ux` (`ajianaz/skills-collection`, repositori archived & duplikat plugin resmi) dan `flutter-improve-design` (`kamranbekirovyz/skills`, khusus audit kode Flutter eksisting & butuh fetch eksternal).
