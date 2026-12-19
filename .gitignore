@@ -113,9 +113,12 @@ android/app/*.keystore
 Thumbs.db
 
 # ==============================================================================
-# 8. Bukti demo lokal (tidak dimasukkan ke Git)
+# 8. Bukti demo lokal & artefak distribusi rilis (tidak dimasukkan ke Git)
 # ==============================================================================
 /demo-output/
+/dist/
+*.apk
+*.aab
 
 # wrangler files
 .wrangler
